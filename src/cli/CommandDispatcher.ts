@@ -1,8 +1,10 @@
 import { SvgEditor } from "../application/SvgEditor.js";
 import { Tokenizer } from "./Tokenizer.js";
+import { CommandRegistry } from "./CliCommand.js";
 
 export class CommandDispatcher {
-  constructor(private readonly editor: SvgEditor, private readonly tokenizer = new Tokenizer()) {}
+  constructor(private readonly editor: SvgEditor, private readonly tokenizer = new Tokenizer(),
+    private readonly commands = new CommandRegistry()) {}
 
   dispatch(line: string): string {
     const input = line.trim();
@@ -78,8 +80,10 @@ export class CommandDispatcher {
           "  move <id> <dx> <dy> | scale <id> <factor> | set <id> <attr> <value>",
           "  group <gid> <id...> | ungroup <gid> | addto <gid> <id>",
           "  front <id> | back <id> | tree [id] | show <id> | undo | redo | help"
-        ].join("\n");
+        ].concat(this.commands.helpLines()).join("\n");
       default:
+        const plugin = this.commands.find(name);
+        if (plugin) return plugin.execute(args, this.editor);
         throw new Error(`unknown command: ${name}`);
     }
   }
