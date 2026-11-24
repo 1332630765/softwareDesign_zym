@@ -18,6 +18,11 @@ export class AttributeHandlerRegistry {
     this.items.push(handler);
   }
 
+  unregister(name: string): void {
+    const index = this.items.findIndex(item => item.name === name);
+    if (index >= 0) this.items.splice(index, 1);
+  }
+
   resolve(shape: Shape, attribute: string): AttributeHandler | undefined {
     const matches = this.items.filter(item => item.handles(shape, attribute));
     if (matches.length > 1) throw new Error(`ambiguous attribute handler: ${attribute}`);

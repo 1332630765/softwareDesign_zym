@@ -17,6 +17,11 @@ export class TreeDecoratorRegistry {
     this.items.push(decorator);
   }
 
+  unregister(name: string): void {
+    const index = this.items.findIndex(item => item.name === name);
+    if (index >= 0) this.items.splice(index, 1);
+  }
+
   suffix(document: SvgDocument, shape?: Shape): string {
     return this.items.map(item => item.decorate(document, shape)).filter(Boolean).join(" ");
   }

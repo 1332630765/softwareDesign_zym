@@ -38,6 +38,16 @@ export class ShapeFactory {
     this.svgTags.add(provider.svgTag);
   }
 
+  unregister(type: string): void {
+    const provider = this.byType.get(type);
+    if (!provider) return;
+    this.byType.delete(type);
+    this.bySvg.delete(this.svgKey(provider.svgTag, provider.svgKind));
+    if (![...this.byType.values()].some(other => other.svgTag === provider.svgTag)) {
+      this.svgTags.delete(provider.svgTag);
+    }
+  }
+
   supports(type: string): boolean { return this.byType.has(type); }
   supportsSvg(tag: string): boolean { return this.svgTags.has(tag); }
 
