@@ -8,12 +8,13 @@ import { SvgSerializer } from "../infrastructure/SvgSerializer.js";
 import { TreeRenderer } from "../view/TreeRenderer.js";
 import { ShowRenderer } from "../view/ShowRenderer.js";
 import { ShapeEditingService } from "./ShapeEditingService.js";
+import { TreeDecoratorRegistry } from "../domain/TreeDecorator.js";
 
 export class SvgEditor {
   private current?: SvgDocument;
   private currentPath?: string;
   private readonly history = new CommandHistory();
-  private readonly treeRenderer = new TreeRenderer();
+  private readonly treeRenderer: TreeRenderer;
   private readonly showRenderer = new ShowRenderer();
   private readonly editing: ShapeEditingService;
   private readonly parser: SvgParser;
@@ -21,8 +22,10 @@ export class SvgEditor {
     private readonly factory = new ShapeFactory(),
     private readonly files = new SvgFileStore(),
     parser?: SvgParser,
-    private readonly serializer = new SvgSerializer()
+    private readonly serializer = new SvgSerializer(),
+    decorators = new TreeDecoratorRegistry()
   ) {
+    this.treeRenderer = new TreeRenderer(decorators);
     this.parser = parser ?? new SvgParser(this.factory);
     this.editing = new ShapeEditingService(() => this.requireDocument(), this.history, this.factory);
   }
