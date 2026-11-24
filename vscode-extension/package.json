@@ -7,7 +7,8 @@
   "main": "./dist/extension.js",
   "activationEvents": ["onStartupFinished"],
   "contributes": {},
-  "scripts": { "build": "tsc -p tsconfig.json" },
+  "scripts": { "build": "tsc -p tsconfig.json", "test": "npm run build --silent && node --test --test-isolation=none dist/test/*.test.js" },
+  "dependencies": { "@xmldom/xmldom": "^0.9.12" },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/vscode": "^1.90.0",
