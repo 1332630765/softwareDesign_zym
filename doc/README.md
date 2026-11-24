@@ -113,3 +113,9 @@ TEST ..> APP
 ## Phase 2 进度：树标签扩展点
 
 `src/domain/TreeDecorator.ts` 定义 `TreeDecorator` 接口及按注册顺序保存实例的注册表；`src/view/TreeRenderer.ts` 在生成画布标题行或图形行时请求后缀。无注册实例时后缀为空，Phase 1 的 `tree` 文本不变；同名注册会报错。此处只完成扩展点与调用边界，`modified-star`、`(box)` 的实际插件、dirty 语义及完整扩展点清单将在后续阶段实现，不能把它们记为已经交付。
+
+## Phase 2 ADR：属性处理器契约（第一版）
+
+决定：`src/domain/AttributeHandler.ts` 定义接口与注册表。处理器通过公开的 `SvgDocument`、`Shape` 引用判断类型并修改图形，不接触编辑服务或历史栈内部。注册时拒绝空名和重名；执行 `set` 时若多个处理器同时声明负责同一图形、属性，直接拒绝，不按注册顺序暗中选择。无匹配处理器时走 Phase 1 白名单和数值校验；有匹配处理器时只执行它，即使抛错也不回退到默认规则。
+
+处理器的 `apply` 包在现有 `SnapshotCommand` 中，因此一次 `set` 无论修改几个子部件都只占一个 undo 单元；执行中途抛错则恢复命令前的文档快照，失败命令不进入历史。处理器的 `handles` 必须只判断、不修改状态，`apply` 应通过公开方法维持领域不变量。此处只建立契约与测试替身，尚未实现 `box` 的 `fill`/`label` 处理器；其具体语义待 `box` 插件阶段验证。

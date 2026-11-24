@@ -9,6 +9,7 @@ import { TreeRenderer } from "../view/TreeRenderer.js";
 import { ShowRenderer } from "../view/ShowRenderer.js";
 import { ShapeEditingService } from "./ShapeEditingService.js";
 import { TreeDecoratorRegistry } from "../domain/TreeDecorator.js";
+import { AttributeHandlerRegistry } from "../domain/AttributeHandler.js";
 
 export class SvgEditor {
   private current?: SvgDocument;
@@ -23,11 +24,12 @@ export class SvgEditor {
     private readonly files = new SvgFileStore(),
     parser?: SvgParser,
     private readonly serializer = new SvgSerializer(),
-    decorators = new TreeDecoratorRegistry()
+    decorators = new TreeDecoratorRegistry(),
+    attributes = new AttributeHandlerRegistry()
   ) {
     this.treeRenderer = new TreeRenderer(decorators);
     this.parser = parser ?? new SvgParser(this.factory);
-    this.editing = new ShapeEditingService(() => this.requireDocument(), this.history, this.factory);
+    this.editing = new ShapeEditingService(() => this.requireDocument(), this.history, this.factory, attributes);
   }
 
   init(width = 800, height = 600): string {

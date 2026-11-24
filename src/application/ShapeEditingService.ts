@@ -5,12 +5,14 @@ import { Group } from "../domain/Group.js";
 import { NumberFormatter } from "../domain/NumberFormatter.js";
 import { CommandHistory } from "./CommandHistory.js";
 import { SnapshotCommand } from "./SnapshotCommand.js";
+import { AttributeHandlerRegistry } from "../domain/AttributeHandler.js";
 
 export class ShapeEditingService {
   constructor(
     private readonly getDocument: () => SvgDocument,
     private readonly history: CommandHistory,
-    private readonly factory: ShapeFactory
+    private readonly factory: ShapeFactory,
+    private readonly attributes = new AttributeHandlerRegistry()
   ) {}
 
   create(type: string, id: string, args: string[], containerId?: string): string {
@@ -66,6 +68,14 @@ export class ShapeEditingService {
 
   set(id: string, attribute: string, value: string): string {
     const shape = this.requireShape(id);
+    const handler = this.attributes.resolve(shape, attribute);
+    if (handler) {
+      const message = `${shape.type}#${id} updated: ${attribute}="${value}"`;
+      return this.edit(() => {
+        handler.apply(this.requireDocument(), shape, attribute, value);
+        return message;
+      }, `${shape.type}#${id} updated: ${attribute} restored`, message);
+    }
     if (!shape.allowedAttributes().has(attribute)) throw new Error(`unknown attribute: ${attribute}`);
     const numeric = new Set(["x", "y", "width", "height", "cx", "cy", "r", "rx", "ry",
       "x1", "y1", "x2", "y2", "stroke-width"]);

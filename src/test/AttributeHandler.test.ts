@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { AttributeHandlerRegistry, type AttributeHandler } from "../domain/AttributeHandler.js";
+import { SvgEditor } from "../application/SvgEditor.js";
+import { CommandDispatcher } from "../cli/CommandDispatcher.js";
+
+test("registered attribute behavior is one undo unit and absent handlers preserve defaults", () => {
+  const registry = new AttributeHandlerRegistry();
+  const handler: AttributeHandler = {
+    name: "special-fill",
+    handles: (shape, attribute) => shape.type === "rect" && attribute === "fill",
+    apply: (_document, shape, _attribute, value) => shape.set("fill", `custom-${value}`)
+  };
+  registry.register(handler);
+  assert.throws(() => registry.register(handler), /duplicate attribute handler/);
+  const cli = new CommandDispatcher(new SvgEditor(undefined, undefined, undefined, undefined, undefined, registry));
+  cli.dispatch("init");
+  cli.dispatch("create rect r1 0 0 10 10");
+  cli.dispatch("set r1 fill red");
+  assert.match(cli.dispatch("show r1"), /custom-red/);
+  cli.dispatch("undo");
+  assert.doesNotMatch(cli.dispatch("show r1"), /custom-red/);
+  cli.dispatch("redo");
+  assert.match(cli.dispatch("show r1"), /custom-red/);
+  const baseline = new CommandDispatcher(new SvgEditor());
+  baseline.dispatch("init");
+  baseline.dispatch("create rect r1 0 0 10 10");
+  baseline.dispatch("set r1 fill red");
+  assert.match(baseline.dispatch("show r1"), /fill=red/);
+});
+
+test("conflicting handlers leave document and history unchanged", () => {
+  const registry = new AttributeHandlerRegistry();
+  registry.register({ name: "first", handles: () => true, apply: () => {} });
+  registry.register({ name: "second", handles: () => true, apply: () => {} });
+  const cli = new CommandDispatcher(new SvgEditor(undefined, undefined, undefined, undefined, undefined, registry));
+  cli.dispatch("init");
+  cli.dispatch("create rect r1 0 0 10 10");
+  const before = cli.dispatch("tree");
+  assert.throws(() => cli.dispatch("set r1 fill red"), /ambiguous attribute handler/);
+  assert.equal(cli.dispatch("tree"), before);
+});
+
+test("a handler that throws after mutation rolls back and does not fall back", () => {
+  const registry = new AttributeHandlerRegistry();
+  registry.register({
+    name: "failing-fill",
+    handles: (shape, attribute) => shape.type === "rect" && attribute === "fill",
+    apply: (_document, shape) => { shape.set("fill", "partial"); throw new Error("plugin failed"); }
+  });
+  const cli = new CommandDispatcher(new SvgEditor(undefined, undefined, undefined, undefined, undefined, registry));
+  cli.dispatch("init");
+  cli.dispatch("create rect r1 0 0 10 10");
+  cli.dispatch("set r1 stroke blue");
+  const before = cli.dispatch("show r1");
+  assert.throws(() => cli.dispatch("set r1 fill red"), /plugin failed/);
+  assert.equal(cli.dispatch("show r1"), before);
+  assert.match(cli.dispatch("undo"), /stroke/);
+});
