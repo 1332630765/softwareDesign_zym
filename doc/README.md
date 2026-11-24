@@ -137,3 +137,7 @@ TEST ..> APP
 `src/plugins/dir/DirCommand.ts` 只依赖 `DirectoryReader` 接口，命令对象可单独注册、禁用或用测试替身运行。`NodeDirectoryReader` 是适配器：把 Node `readdirSync` 返回的 `Dirent` 转成命令需要的 `{name, kind}`；其中 Node 文件系统 API 是被适配者，`DirectoryReader` 是目标接口，`DirCommand` 是客户端。命令用 CLI 进程的 `cwd`，不是 SVG 文件路径；列直接子项，目录优先，同组按名称升序。符号链接和其他特殊项按 `[FILE]` 显示，不跟随目标；读取失败返回 `error: cannot read directory: <path>`，后续命令仍可执行。目录命令不访问或修改 SVG 文档，也不进入撤销栈。
 
 测试使用替身覆盖混合项、隐藏项、空目录、读取失败和稳定顺序；另用临时目录检查真实适配器。配置装配下的同输出验证尚待加载器阶段完成。
+
+## Phase 2 进度：插件装配契约
+
+`src/plugins/PluginContract.ts` 先定义四类注册入口的 `PluginContext`、插件的 `activate` 入口，以及 `contributes` 清单。`StagedPluginContext` 在激活期间只收集对象，验证类别与名称集合是否和清单一致，并在单个插件内部拒绝重名；失败时活注册表尚未被触碰。此提交只完成暂存与清单校验，不声称已实现跨插件冲突检查、发布到四个注册表、配置加载或完整失败回滚；这些属于下一装配阶段。这样先固定插件依赖的公开契约，再实现宿主事务，避免插件反向依赖宿主内部结构。
