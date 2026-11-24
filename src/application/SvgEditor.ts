@@ -85,6 +85,9 @@ export class SvgEditor {
   undo(): string { this.requireDocument(); return this.history.undo(); }
   redo(): string { this.requireDocument(); return this.history.redo(); }
 
+  /** Read-only consumers receive a detached copy, never the live document. */
+  inspectDocument(): SvgDocument { return this.requireDocument().snapshot(); }
+
   tree(id?: string): string {
     const document = this.requireDocument();
     return this.treeRenderer.render(document, id === undefined ? undefined : this.requireShape(id));

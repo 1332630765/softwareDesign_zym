@@ -2,8 +2,12 @@ import { createInterface } from "node:readline";
 import { stdin, stdout } from "node:process";
 import { SvgEditor } from "../application/SvgEditor.js";
 import { CommandDispatcher } from "./CommandDispatcher.js";
+import { CommandRegistry } from "./CliCommand.js";
+import { StatsCommand } from "../plugins/stats/StatsCommand.js";
 
-const dispatcher = new CommandDispatcher(new SvgEditor());
+const commands = new CommandRegistry();
+commands.register(new StatsCommand());
+const dispatcher = new CommandDispatcher(new SvgEditor(), undefined, commands);
 const input = createInterface({ input: stdin, output: stdout, prompt: "svg> " });
 let closed = false;
 input.on("close", () => { closed = true; });

@@ -127,3 +127,7 @@ TEST ..> APP
 ### 命令统一注册（后续迭代）
 
 上述双轨状态已在后续迭代移除。`src/cli/BuiltinCommands.ts` 集中装配 Phase 1 的内置命令对象；它们与可选命令都调用 `CommandRegistry.register`，由 `CommandDispatcher.dispatch` 统一查找并执行。分发器不再枚举命令名，也没有针对具体插件的分支；重名统一在注册表中报错。内置 `help` 保留 Phase 1 的行布局，并在末尾追加可选命令文案，因此禁用可选命令时输出不变。内置命令对象仍集中在一个模块，后续可按职责拆包，但无需再修改分发器。
+
+## Phase 2 进度：stats 命令插件
+
+`src/plugins/stats/StatsCommand.ts` 独立于内置命令模块，实现 `CliCommand`，由启动装配处注册；不注册时 `stats` 为未知命令，原内置帮助文本不变。命令从画布子节点按当前顺序深度优先遍历：`Group` 只计容器，叶子按首次出现的类型顺序计数，空画布输出 `(total 0, containers 0)`。`SvgEditor.inspectDocument` 返回脱离当前状态的文档副本，统计插件无法通过这个入口改动活动文档；统计不创建撤销单元。独立测试覆盖嵌套、空文档、顺序、参数错误、帮助与禁用行为。配置装配和统一插件加载器尚待后续阶段。
