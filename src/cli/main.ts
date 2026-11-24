@@ -4,9 +4,12 @@ import { SvgEditor } from "../application/SvgEditor.js";
 import { CommandDispatcher } from "./CommandDispatcher.js";
 import { CommandRegistry } from "./CliCommand.js";
 import { StatsCommand } from "../plugins/stats/StatsCommand.js";
+import { DirCommand } from "../plugins/dir/DirCommand.js";
+import { NodeDirectoryReader } from "../plugins/dir/NodeDirectoryReader.js";
 
 const commands = new CommandRegistry();
 commands.register(new StatsCommand());
+commands.register(new DirCommand(new NodeDirectoryReader()));
 const dispatcher = new CommandDispatcher(new SvgEditor(), undefined, commands);
 const input = createInterface({ input: stdin, output: stdout, prompt: "svg> " });
 let closed = false;

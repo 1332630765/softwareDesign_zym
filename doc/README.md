@@ -131,3 +131,9 @@ TEST ..> APP
 ## Phase 2 进度：stats 命令插件
 
 `src/plugins/stats/StatsCommand.ts` 独立于内置命令模块，实现 `CliCommand`，由启动装配处注册；不注册时 `stats` 为未知命令，原内置帮助文本不变。命令从画布子节点按当前顺序深度优先遍历：`Group` 只计容器，叶子按首次出现的类型顺序计数，空画布输出 `(total 0, containers 0)`。`SvgEditor.inspectDocument` 返回脱离当前状态的文档副本，统计插件无法通过这个入口改动活动文档；统计不创建撤销单元。独立测试覆盖嵌套、空文档、顺序、参数错误、帮助与禁用行为。配置装配和统一插件加载器尚待后续阶段。
+
+## Phase 2 进度：dir 命令与文件系统适配器
+
+`src/plugins/dir/DirCommand.ts` 只依赖 `DirectoryReader` 接口，命令对象可单独注册、禁用或用测试替身运行。`NodeDirectoryReader` 是适配器：把 Node `readdirSync` 返回的 `Dirent` 转成命令需要的 `{name, kind}`；其中 Node 文件系统 API 是被适配者，`DirectoryReader` 是目标接口，`DirCommand` 是客户端。命令用 CLI 进程的 `cwd`，不是 SVG 文件路径；列直接子项，目录优先，同组按名称升序。符号链接和其他特殊项按 `[FILE]` 显示，不跟随目标；读取失败返回 `error: cannot read directory: <path>`，后续命令仍可执行。目录命令不访问或修改 SVG 文档，也不进入撤销栈。
+
+测试使用替身覆盖混合项、隐藏项、空目录、读取失败和稳定顺序；另用临时目录检查真实适配器。配置装配下的同输出验证尚待加载器阶段完成。
