@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run SVG Extension",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}", "--profile-temp", "${workspaceFolder}/fixtures"],
+      "preLaunchTask": "npm: build"
+    }
+  ]
+}

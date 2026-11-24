@@ -5,11 +5,17 @@ export class SvgBadgeProvider implements vscode.FileDecorationProvider {
   private readonly changed = new vscode.EventEmitter<vscode.Uri | vscode.Uri[]>();
   readonly onDidChangeFileDecorations = this.changed.event;
 
-  provideFileDecoration(uri: vscode.Uri): vscode.FileDecoration | undefined {
-    if (uri.path.toLowerCase().endsWith(".svg")) {
-      return new vscode.FileDecoration("[]", "SVG file");
+  async provideFileDecoration(uri: vscode.Uri): Promise<vscode.FileDecoration | undefined> {
+    if (!uri.path.toLowerCase().endsWith(".svg")) return undefined;
+    try {
+      const stat = await vscode.workspace.fs.stat(uri);
+      if ((stat.type & vscode.FileType.File) === 0) return undefined;
+      const decoration = new vscode.FileDecoration("[]", "SVG file");
+      decoration.propagate = false;
+      return decoration;
+    } catch {
+      return undefined;
     }
-    return undefined;
   }
 
   dispose(): void {
