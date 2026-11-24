@@ -4,7 +4,10 @@ import { CommandRegistry } from "./CliCommand.js";
 
 export class CommandDispatcher {
   constructor(private readonly editor: SvgEditor, private readonly tokenizer = new Tokenizer(),
-    private readonly commands = new CommandRegistry()) {}
+    private readonly commands = new CommandRegistry()) {
+    this.commands.reserve(["init", "read", "save", "canvas", "create", "delete", "move", "scale", "set",
+      "group", "ungroup", "addto", "front", "back", "tree", "show", "undo", "redo", "help"]);
+  }
 
   dispatch(line: string): string {
     const input = line.trim();

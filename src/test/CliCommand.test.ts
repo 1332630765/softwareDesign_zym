@@ -23,3 +23,15 @@ test("without optional commands the Phase 1 help and unknown behavior remain", (
   assert.doesNotMatch(cli.dispatch("help"), /probe/);
   assert.throws(() => cli.dispatch("probe"), /unknown command: probe/);
 });
+
+test("a plugin cannot shadow an existing built-in command before or after host setup", () => {
+  const builtinName: CliCommand = { name: "save", help: "save override", execute: () => "wrong" };
+  const before = new CommandRegistry();
+  before.register(builtinName);
+  assert.throws(() => new CommandDispatcher(new SvgEditor(), undefined, before), /duplicate command: save/);
+
+  const after = new CommandRegistry();
+  const cli = new CommandDispatcher(new SvgEditor(), undefined, after);
+  assert.throws(() => after.register(builtinName), /duplicate command: save/);
+  assert.match(cli.dispatch("help"), /save \[file.svg\]/);
+});

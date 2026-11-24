@@ -9,11 +9,21 @@ export interface CliCommand {
 
 export class CommandRegistry {
   private readonly commands = new Map<string, CliCommand>();
+  private readonly reserved = new Set<string>();
+
+  reserve(names: readonly string[]): void {
+    for (const name of names) {
+      if (this.commands.has(name)) throw new Error(`duplicate command: ${name}`);
+    }
+    names.forEach(name => this.reserved.add(name));
+  }
 
   register(command: CliCommand): void {
     if (!/^[a-z][a-z0-9-]*$/.test(command.name)) throw new Error(`invalid command name: ${command.name}`);
     if (!command.help.trim()) throw new Error(`missing command help: ${command.name}`);
-    if (this.commands.has(command.name)) throw new Error(`duplicate command: ${command.name}`);
+    if (this.commands.has(command.name) || this.reserved.has(command.name)) {
+      throw new Error(`duplicate command: ${command.name}`);
+    }
     this.commands.set(command.name, command);
   }
 
