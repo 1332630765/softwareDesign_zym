@@ -29,19 +29,23 @@ test("config loader reports four failure classes, continues, and passes options"
     make("throws", "export default { activate() { throw new Error('boom'); } };", []);
     make("good", command("good"), ["good"]);
     make("duplicate", command("good"), ["good"]);
+    mkdirSync(join(folder, "broken-entry"));
+    writeFileSync(join(folder, "broken-entry", "package.json"),
+      JSON.stringify({ name: "broken-entry", type: "module", main: "missing.js", contributes: {} }));
     const config = join(folder, "plugins.config.json");
     writeFileSync(config, JSON.stringify({ plugins: [
       { module: "./missing" }, { module: "./no-default" }, { module: "./mismatch" },
       { module: "./throws" }, { module: "./good", options: { value: "configured" } },
-      { module: "./duplicate" }, { module: "./disabled", enabled: false }
+      { module: "./duplicate" }, { module: "./broken-entry" }, { module: "./disabled", enabled: false }
     ] }));
     const errors = await loader.load(config);
-    assert.equal(errors.length, 5);
+    assert.equal(errors.length, 6);
     assert.match(errors[0], /plugin not found: \.\/missing/);
     assert.match(errors[1], /plugin has no default export: \.\/no-default/);
     assert.match(errors[2], /plugin manifest mismatch: mismatch/);
     assert.match(errors[3], /plugin failed to activate: throws \(boom\)/);
     assert.match(errors[4], /duplicate registration: commands\/good/);
+    assert.match(errors[5], /plugin failed to activate: \.\/broken-entry/);
     assert.equal(commands.find("good")?.execute([], {} as never), "configured");
     assert.equal(commands.find("actual"), undefined);
   } finally {

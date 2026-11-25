@@ -148,4 +148,10 @@ TEST ..> APP
 
 ### 配置加载器（后续迭代）
 
-`src/plugins/ConfigPluginLoader.ts` 已能读取 `plugins` 数组，按顺序解析相对于配置文件的模块路径，跳过 `enabled: false`，读取模块所在包的 `package.json` 清单，并把默认导出的插件交给同一个 `PluginHost`。它收集模块不存在、缺少默认导出、清单不符、激活失败和重复注册的错误，继续处理后续项；配置不合法则返回 `error: invalid plugin config`。测试用临时插件包验证了这些路径和 `options` 传递。此时加载器尚未接到 CLI 启动入口，也没有仓库内可供配置装载的正式插件包；代码装配与配置装配的逐字节一致性还待下一阶段验证。
+`src/plugins/ConfigPluginLoader.ts` 读取 `plugins` 数组，按顺序解析相对于配置文件的模块路径，跳过 `enabled: false`，读取模块所在包的 `package.json` 清单，并把默认导出的插件交给同一个 `PluginHost`。它收集模块不存在、缺少默认导出、清单不符、激活失败和重复注册的错误，继续处理后续项；配置不合法则返回 `error: invalid plugin config`。测试用临时插件包验证这些路径和 `options` 传递。该次提交尚未接入启动入口；后续接入见下节。
+
+### 代码装配与配置装配接线
+
+`src/cli/assemble.ts` 是顶层装配处：构造同一组图形、命令、标签和属性注册表，再构造 `PluginHost`。代码方式直接实例化 `stats`、`dir` 插件对象并按对应包清单调用宿主；配置方式由 `ConfigPluginLoader` 根据根目录 `plugins.config.json` 装入同两个包，调用的仍是同一个宿主和同一插件实现。`src/cli/main.ts` 在无参数时选择代码方式，`--config <path>` 选择配置方式。插件包元数据位于 `plugins/stats/package.json` 和 `plugins/dir/package.json`，配置文件中的相对路径以配置文件目录为基准，`options` 原样传给 `activate`。当前两包未使用选项。
+
+集成测试在内容固定的临时工作目录中依次运行 `dir`、`init`、`create`、`stats`、`tree`、`help`，比较两种装配结果逐字节相同；空配置则只保留 Phase 1 内置能力。测试日志不写入 `dir` 查看目录。`box` 会话、树标签和最终 Phase 1 `final` 基线对照尚待实现与验收。

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -22,6 +22,16 @@ function entries(config: unknown): ConfigEntry[] {
   });
 }
 
+function packageDirectory(entry: string): string {
+  let directory = dirname(entry);
+  while (true) {
+    if (existsSync(join(directory, "package.json"))) return directory;
+    const parent = dirname(directory);
+    if (parent === directory) throw new Error("plugin package.json not found");
+    directory = parent;
+  }
+}
+
 /** Resolves modules from the config file, then delegates registration to PluginHost. */
 export class ConfigPluginLoader {
   constructor(private readonly host: PluginHost) {}
@@ -42,7 +52,9 @@ export class ConfigPluginLoader {
       try {
         entry = requireFromConfig.resolve(item.module);
       } catch (error) {
-        if (isRecord(error) && error.code === "MODULE_NOT_FOUND") {
+        const local = item.module.startsWith(".") || isAbsolute(item.module);
+        const targetExists = local && existsSync(resolve(base, item.module));
+        if (isRecord(error) && error.code === "MODULE_NOT_FOUND" && !targetExists) {
           errors.push(`error: plugin not found: ${item.module}`);
         } else {
           errors.push(`error: plugin failed to activate: ${item.module} (${this.reason(error)})`);
@@ -52,8 +64,11 @@ export class ConfigPluginLoader {
       let manifest: PluginManifest;
       let loaded: Record<string, unknown>;
       try {
+        const configuredPath = resolve(base, item.module);
         const packageDir = item.module.startsWith(".") || isAbsolute(item.module)
-          ? resolve(base, item.module) : dirname(entry);
+          ? (existsSync(configuredPath) && statSync(configuredPath).isDirectory()
+            ? configuredPath : packageDirectory(entry))
+          : packageDirectory(entry);
         manifest = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
         if (!isRecord(manifest) || typeof manifest.name !== "string") throw new Error("invalid plugin manifest");
         loaded = await import(pathToFileURL(entry).href);

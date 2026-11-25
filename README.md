@@ -32,3 +32,14 @@ cmd /c "node dist/cli/main.js < examples/flowchart.txt"
 脚本会在当前目录生成 `flowchart.svg`；可用浏览器打开检查图形，也可再次启动 CLI，输入 `read flowchart.svg` 和 `tree` 检查读回的结构。采用输入重定向是为了让 Node 直接读取 UTF-8 文件，避免某些 PowerShell 环境用 `Get-Content | node` 时把中文变成问号。
 
 运行 `npm test` 可编译项目并执行自动化测试。架构、AI 协作过程、一致性自查及质量保证记录见 [doc/README.md](doc/README.md)。
+
+## Phase 2 插件装配（进行中）
+
+默认运行 `npm run cli` 使用代码装配，启用 `stats` 和 `dir`。配置装配用以下命令（先构建）：
+
+```text
+npm run build
+node dist/cli/main.js --config plugins.config.json
+```
+
+`plugins.config.json` 的 `plugins` 数组按顺序加载包；每项有 `module`，可选 `enabled: false` 和 `options`。相对模块路径以配置文件所在目录为基准。仓库中的 `plugins/stats`、`plugins/dir` 是正式插件包，包内 `package.json` 声明 `contributes`，两种装配都经过同一个插件宿主。删去或禁用某个配置项即可单独关闭该命令；无可选插件时六种图形和 Phase 1 命令仍可运行。`box` 与树标签尚未实现。
