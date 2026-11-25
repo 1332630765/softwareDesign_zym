@@ -33,6 +33,8 @@ cmd /c "node dist/cli/main.js < examples/flowchart.txt"
 
 运行 `npm test` 可编译项目并执行自动化测试。架构、AI 协作过程、一致性自查及质量保证记录见 [doc/README.md](doc/README.md)。
 
+Phase 2 的源码文件清单、职责、行数和复杂度增量由 `node scripts/metrics.mjs final HEAD` 自动生成到 [docs/metrics/report.md](docs/metrics/report.md)。
+
 ## Phase 2 插件装配（进行中）
 
 默认运行 `npm run cli` 使用代码装配，启用 `stats` 和 `dir`。配置装配用以下命令（先构建）：
