@@ -1,4 +1,4 @@
-# SVG Editor CLI
+# SVG Editor CLI（PJ1 Phase 1 → Phase 2）
 
 PJ1 Phase 1 的 TypeScript 命令行 SVG 编辑器，支持画布创建、六种图形、分组编辑、撤销重做和 SVG 文件读写。
 
@@ -35,9 +35,9 @@ cmd /c "node dist/cli/main.js < examples/flowchart.txt"
 
 Phase 2 的源码文件清单、职责、行数和复杂度增量由 `node scripts/metrics.mjs final HEAD` 自动生成到 [docs/metrics/report.md](docs/metrics/report.md)。
 
-## Phase 2 插件装配（进行中）
+## Phase 2 插件装配
 
-默认运行 `npm run cli` 使用代码装配，启用 `stats` 和 `dir`。配置装配用以下命令（先构建）：
+默认运行 `npm run cli` 使用代码装配，启用 `stats`、`dir`、`box`、`tree-star` 和 `diamond`。配置装配用以下命令（先构建）：
 
 ```text
 npm run build

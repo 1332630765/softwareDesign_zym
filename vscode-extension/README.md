@@ -1,4 +1,4 @@
-# VS Code SVG 扩展（进行中）
+# VS Code SVG 扩展
 
 目前实现 Explorer 中 SVG 文件的 `[]` 标记，以及 SVG 文本文件的原生大纲。
 

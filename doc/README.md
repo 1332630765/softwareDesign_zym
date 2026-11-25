@@ -106,6 +106,8 @@ TEST ..> APP
 
 ## Phase 2 进度：VS Code 插件实践
 
+以下“进度”段落按开发先后记录当时的状态；后文“Phase 2 收尾验收”记录当前版本的结果。
+
 扩展源码、安装启动步骤、VS Code 与插件的职责、文件装饰与设计模式的关系，以及 Phase 1 代码复用评估，见 [VS Code 扩展说明](../vscode-extension/README.md)。文件标记与大纲的手工验收已完成：SVG 文件有 `[]`、普通文件和目录没有；点击 `rect#sample` 定位到第 3 行；修改 id 后大纲更新，临时删除闭合标签时未崩溃。[实际运行截图](../images/屏幕截图%202026-11-24%20153443.png) 同时记录标记对照与大纲定位，不使用作业提供的参考图冒充运行结果。
 
 本轮 AI 协作中，AI 最初把每个符号的范围限制在开始标签，导致点击大纲时定位异常；我通过实际界面截图发现了问题。AI 调整符号范围与选择范围后，光标定位到正确行，但 VS Code 的 SVG 图片预览仍抢占编辑器；最终在示例工作区指定 SVG 使用文本编辑器，我复验后确认点击大纲保持源码视图。单元测试覆盖了嵌套分组、无 id 节点、编辑后重解析与不完整 XML；界面行为由人工复验，不把编译通过等同于界面验收。
@@ -191,9 +193,9 @@ TEST ..> APP
 package "启动与装配" { [main] --> [assemble] }
 package "插件系统" { [assemble] --> [PluginHost]; [ConfigPluginLoader] --> [PluginHost]; [PluginHost] --> [注册表] }
 package "CLI 与应用" { [CommandDispatcher] --> [CommandRegistry]; [SvgEditor] --> [ShapeEditingService] }
-package "领域与视图" { [ShapeFactory] --> [ShapeProviderRegistry]; [ShapeEditingService] --> [AttributeHandlerRegistry]; [TreeRenderer] --> [TreeDecoratorRegistry] }
+package "领域与视图" { [ShapeFactory] --> [ShapeProvider]; [ShapeEditingService] --> [AttributeHandlerRegistry]; [TreeRenderer] --> [TreeDecoratorRegistry] }
 [注册表] --> [CommandRegistry]
-[注册表] --> [ShapeProviderRegistry]
+[注册表] --> [ShapeFactory]
 [注册表] --> [AttributeHandlerRegistry]
 [注册表] --> [TreeDecoratorRegistry]
 @enduml
@@ -225,9 +227,9 @@ INF --> DOM
 
 注册时校验名称和清单，重复贡献会拒绝。属性处理器若有多个同时匹配，同样拒绝执行。插件只依赖公开接口；装配、配置读取和错误隔离留在宿主侧。
 
-### 历史提交差异与尚待演示的判据
+### 历史提交差异与独立演示
 
-`6b8932c` 接入 box、`1e14b21` 接入 modified-star：两次提交新增插件时，均未修改应用、领域、基础设施、渲染器、加载器或已有插件的运行逻辑。可用 `git show --name-status <提交>` 核对文件范围。但这两次提交都同时修改了 `src/cli/assemble.ts` 和 `plugins.config.json`，只能证明功能上的双装配与内核稳定，**不能**单独作为作业 §6 中方式 A、方式 B 各自的严格提交差异证明。若要满足该判据，还需用独立演示提交或分支分别展示两种接入过程。
+`6b8932c` 接入 box、`1e14b21` 接入 modified-star：两次提交新增插件时，均未修改应用、领域、基础设施、渲染器、加载器或已有插件的运行逻辑。可用 `git show --name-status <提交>` 核对文件范围。但这两次提交都同时修改了 `src/cli/assemble.ts` 和 `plugins.config.json`，不能单独作为作业 §6 中方式 A、方式 B 各自的提交差异证明。后续用 diamond 的两个提交分别展示代码接线与配置接线。
 
 ### 方式 A 的独立演示：diamond
 
@@ -240,3 +242,13 @@ INF --> DOM
 ## Phase 2 固定输入会话
 
 `doc/transcript/` 保存 Phase 1 典型会话、两节点 `box` 会话、`dir/stats` 与 `diamond` 会话及其预期输出。运行 `npm run test:transcripts` 会在固定临时目录中分别使用代码装配与配置装配回放，逐字节比较输出；还会用空插件配置回放 Phase 1 会话。输入文件与预期文件可直接审阅。运行 `npm run test:final-baseline` 会从本地 `final` tag 导出并编译 Phase 1 源码，在相同输入文件和目录中运行，再与当前空插件装配逐字节比较；它不会移动 tag 或修改工作树。
+
+## Phase 2 收尾验收与 AI 协作记录
+
+本阶段我让 AI 先建立四个扩展接口和插件宿主，再接入 `stats`、`dir`、`box` 与树标签。对于 `box`，我要求先补读回校验与属性事务的公开契约，再接插件，以便检查接入提交没有修改内核。对于树标签，我要求先定义保存点通知，再加入 `modified-star`，避免标签去操作编辑历史。AI 给出的实现由我按作业条目检查；发现固定会话的预期输出最初只是由当前版本生成，无法证明 Phase 1 兼容性后，补做从 `final` tag 独立编译的对照。后来检查提交差异，发现最初的 box 和 star 提交同时改了两种装配，于是拆成 diamond 的代码接线与配置接线两次演示。指标复核时发现脚本把 diamond 误归入内核，已改成按插件目录分类并重算报告。
+
+验收按以下材料复现：CLI 运行 `npm test`（64 项）、`npm run test:transcripts`（四份会话双装配输出一致）、`npm run test:final-baseline`（无插件基础会话与 `final` 输出逐字节一致）；在 `vscode-extension` 目录运行 `npm test`（3 项），再按该目录 README 的步骤用 VS Code 验收徽标、大纲定位、编辑更新和不完整 XML。测试覆盖插件独立激活、缺省行为、清单不符、加载失败、重复注册与回滚、box 子部件约束、属性修改的撤销重做、dirty 保存点和文件读写。截图见前文链接，自动化测试不代替界面截图。
+
+提交差异可分别查看 `git diff --name-status 616a9ae^ 616a9ae` 与 `git diff --name-status d442830^ d442830`：前者新增 diamond 插件并只修改顶层装配运行文件；后者仅修改配置及测试、文档、会话材料，没有改动运行源码。diamond 包已在前一提交安装，后一提交验证配置启用同一个包。两次提交对应用、领域、基础设施、渲染器、加载器和既有插件的运行源码差异均为空。源码指标由 `node scripts/metrics.mjs final HEAD` 从 Git 历史生成，当前报告的候选源码提交为 `d442830`；本次收尾只修改文档和指标脚本，提交后可用 `final` 与最终提交或未来 `p2` tag 重跑并比对数字。
+
+目前本地还没有 `p2` tag，远程推送也未在此阶段执行；这两步由最终提交的验收者完成。

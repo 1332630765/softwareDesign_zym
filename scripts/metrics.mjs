@@ -20,7 +20,9 @@ function sourceFiles(ref) {
 
 function category(path) {
   if (path.startsWith("vscode-extension/")) return "VS Code 扩展";
-  if (path.startsWith("plugins/") || /^src\/plugins\/(stats|dir|box|tree-star)\//.test(path)) return "插件";
+  if (path.startsWith("plugins/") || (path.startsWith("src/plugins/")
+    && !["src/plugins/PluginContract.ts", "src/plugins/PluginHost.ts",
+      "src/plugins/ConfigPluginLoader.ts"].includes(path))) return "插件";
   if (["src/cli/main.ts", "src/cli/assemble.ts", "src/plugins/PluginHost.ts",
     "src/plugins/ConfigPluginLoader.ts"].includes(path)) return "装配处";
   return "内核";
@@ -60,7 +62,9 @@ const roles = {
   "BoxProvider.ts": "box 创建与读回",
   "BoxAttributes.ts": "box 属性领域语义",
   "BoxTypeDecorator.ts": "box 树行标签",
-  "ModifiedStar.ts": "保存点变化树行标签"
+  "ModifiedStar.ts": "保存点变化树行标签",
+  "Diamond.ts": "菱形的几何编辑与 SVG 表示",
+  "DiamondProvider.ts": "diamond 创建与读回"
 };
 
 function role(path) {

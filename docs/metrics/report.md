@@ -1,6 +1,6 @@
 # Phase 1 → Phase 2 源码指标（脚本生成）
 
-基线：`final`（037e32e）；候选：`HEAD`（1e14b21）。正式打 `p2` tag 后，可运行 `node scripts/metrics.mjs final p2` 复核。
+基线：`final`（037e32e）；候选：`HEAD`（d442830）。正式打 `p2` tag 后，可运行 `node scripts/metrics.mjs final p2` 复核。
 
 统计范围：Git 提交中的 `src/` 正式 TypeScript 源码、`plugins/*/package.json`；`src/test/`、`dist/`、`node_modules/`、锁文件与文档不计入 CLI 行数。VS Code 扩展 `vscode-extension/src/` 单列，不混入 CLI 增量。行数为物理行（含空行、注释）。
 
@@ -9,8 +9,8 @@
 | 类别 | final 文件数 | 候选文件数 | final 行数 | 候选行数 | 行数增量 | final 复杂度 | 候选复杂度 | 复杂度增量 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 内核 | 26 | 31 | 1179 | 1391 | 212 | 432 | 506 | 74 |
-| 装配处 | 1 | 4 | 22 | 223 | 201 | 6 | 73 | 67 |
-| 插件 | 0 | 17 | 0 | 324 | 324 | 0 | 86 | 86 |
+| 装配处 | 1 | 4 | 22 | 225 | 203 | 6 | 73 | 67 |
+| 插件 | 0 | 21 | 0 | 403 | 403 | 0 | 112 | 112 |
 | VS Code 扩展 | 0 | 2 | 0 | 92 | 92 | 0 | 26 | 26 |
 
 ## 候选版本文件清单与职责
@@ -18,6 +18,7 @@
 | 类别 | 文件 | 职责 | 行数 | 圈复杂度 |
 |---|---|---|---:|---:|
 | 插件 | `plugins/box/package.json` | 插件清单与入口声明 | 11 | 0 |
+| 插件 | `plugins/diamond/package.json` | 插件清单与入口声明 | 9 | 0 |
 | 插件 | `plugins/dir/package.json` | 插件清单与入口声明 | 7 | 0 |
 | 插件 | `plugins/stats/package.json` | 插件清单与入口声明 | 7 | 0 |
 | 插件 | `plugins/tree-star/package.json` | 插件清单与入口声明 | 7 | 0 |
@@ -26,6 +27,9 @@
 | 插件 | `src/plugins/box/BoxProvider.ts` | box 创建与读回 | 39 | 8 |
 | 插件 | `src/plugins/box/BoxTypeDecorator.ts` | box 树行标签 | 10 | 2 |
 | 插件 | `src/plugins/box/plugin.ts` | 插件激活与扩展注册 | 14 | 1 |
+| 插件 | `src/plugins/diamond/Diamond.ts` | 菱形的几何编辑与 SVG 表示 | 32 | 18 |
+| 插件 | `src/plugins/diamond/DiamondProvider.ts` | diamond 创建与读回 | 30 | 7 |
+| 插件 | `src/plugins/diamond/plugin.ts` | 插件激活与扩展注册 | 8 | 1 |
 | 插件 | `src/plugins/dir/DirCommand.ts` | 目录查看命令 | 26 | 12 |
 | 插件 | `src/plugins/dir/DirectoryReader.ts` | 目录访问端口 | 9 | 0 |
 | 插件 | `src/plugins/dir/NodeDirectoryReader.ts` | Node 文件系统适配器 | 12 | 3 |
@@ -65,7 +69,7 @@
 | 内核 | `src/plugins/PluginContract.ts` | 四类插件注册契约与暂存 | 74 | 24 |
 | 内核 | `src/view/ShowRenderer.ts` | 单图形详情渲染 | 20 | 10 |
 | 内核 | `src/view/TreeRenderer.ts` | 结构树文本渲染 | 31 | 12 |
-| 装配处 | `src/cli/assemble.ts` | 代码/配置两种装配入口 | 44 | 5 |
+| 装配处 | `src/cli/assemble.ts` | 代码/配置两种装配入口 | 46 | 5 |
 | 装配处 | `src/cli/main.ts` | 交互式 CLI 主程序 | 24 | 7 |
 | 装配处 | `src/plugins/ConfigPluginLoader.ts` | 配置驱动的模块装载 | 98 | 39 |
 | 装配处 | `src/plugins/PluginHost.ts` | 插件激活、校验与回滚 | 57 | 22 |
