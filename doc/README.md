@@ -212,4 +212,4 @@ Phase 1 的调用关系以固定内置实现为主：`CommandDispatcher → 内�
 
 ## Phase 2 固定输入会话
 
-`doc/transcript/` 保存 Phase 1 典型会话、两节点 `box` 会话、`dir/stats` 会话及其预期输出。运行 `npm run test:transcripts` 会在固定临时目录中分别使用代码装配与配置装配回放，逐字节比较输出；还会用空插件配置回放 Phase 1 会话。输入文件与预期文件可直接审阅。当前空插件预期由本阶段实现生成，和 `final` tag 的独立运行对照留待最终验收。
+`doc/transcript/` 保存 Phase 1 典型会话、两节点 `box` 会话、`dir/stats` 会话及其预期输出。运行 `npm run test:transcripts` 会在固定临时目录中分别使用代码装配与配置装配回放，逐字节比较输出；还会用空插件配置回放 Phase 1 会话。输入文件与预期文件可直接审阅。运行 `npm run test:final-baseline` 会从本地 `final` tag 导出并编译 Phase 1 源码，在相同输入文件和目录中运行，再与当前空插件装配逐字节比较；它不会移动 tag 或修改工作树。
