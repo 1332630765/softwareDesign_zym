@@ -229,6 +229,10 @@ INF --> DOM
 
 `6b8932c` 接入 box、`1e14b21` 接入 modified-star：两次提交新增插件时，均未修改应用、领域、基础设施、渲染器、加载器或已有插件的运行逻辑。可用 `git show --name-status <提交>` 核对文件范围。但这两次提交都同时修改了 `src/cli/assemble.ts` 和 `plugins.config.json`，只能证明功能上的双装配与内核稳定，**不能**单独作为作业 §6 中方式 A、方式 B 各自的严格提交差异证明。若要满足该判据，还需用独立演示提交或分支分别展示两种接入过程。
 
+### 方式 A 的独立演示：diamond
+
+本次新增 `src/plugins/diamond/` 图形插件和 `plugins/diamond/package.json` 清单。`create diamond <id> <x> <y> <w> <h> [fill]` 生成普通 SVG `<polygon>`，可移动、缩放、保存和读回；四个顶点由外接矩形计算。插件通过 `ShapeProvider` 注册，独立测试不依赖其他插件。既有运行代码只修改 `src/cli/assemble.ts`，用代码装配加载它；配置文件暂不加入 diamond，因此此提交只演示方式 A，不声称当前两种装配的 diamond 能力一致。提交后用 `git diff --name-status HEAD^ HEAD` 核对差异；下一阶段再单独接通配置装配。
+
 ## Phase 2 固定输入会话
 
 `doc/transcript/` 保存 Phase 1 典型会话、两节点 `box` 会话、`dir/stats` 会话及其预期输出。运行 `npm run test:transcripts` 会在固定临时目录中分别使用代码装配与配置装配回放，逐字节比较输出；还会用空插件配置回放 Phase 1 会话。输入文件与预期文件可直接审阅。运行 `npm run test:final-baseline` 会从本地 `final` tag 导出并编译 Phase 1 源码，在相同输入文件和目录中运行，再与当前空插件装配逐字节比较；它不会移动 tag 或修改工作树。

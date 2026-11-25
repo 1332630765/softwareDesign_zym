@@ -1,0 +1,9 @@
+{
+  "name": "@svgframe/plugin-shape-diamond",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "../../dist/plugins/diamond/plugin.js",
+  "contributes": {
+    "shapes": ["diamond"]
+  }
+}

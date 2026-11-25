@@ -10,6 +10,7 @@ import stats from "../plugins/stats/plugin.js";
 import dir from "../plugins/dir/plugin.js";
 import box from "../plugins/box/plugin.js";
 import treeStar from "../plugins/tree-star/plugin.js";
+import diamond from "../plugins/diamond/plugin.js";
 import { CommandRegistry } from "./CliCommand.js";
 import { CommandDispatcher } from "./CommandDispatcher.js";
 
@@ -31,7 +32,8 @@ export async function assemble(configPath?: string): Promise<AssemblyResult> {
     return { dispatcher, errors: await new ConfigPluginLoader(host).load(configPath) };
   }
   const errors: string[] = [];
-  const coded: Array<[string, Plugin]> = [["stats", stats], ["dir", dir], ["box", box], ["tree-star", treeStar]];
+  const coded: Array<[string, Plugin]> = [["stats", stats], ["dir", dir], ["box", box], ["tree-star", treeStar],
+    ["diamond", diamond]];
   for (const [name, plugin] of coded) {
     try {
       const manifest = JSON.parse(readFileSync(new URL(`../../plugins/${name}/package.json`, import.meta.url), "utf8")) as PluginManifest;
