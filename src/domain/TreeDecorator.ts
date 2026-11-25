@@ -5,6 +5,8 @@ import { SvgDocument } from "./SvgDocument.js";
 export interface TreeDecorator {
   readonly name: string;
   decorate(document: SvgDocument, shape: Shape | undefined): string;
+  /** Save-point lifecycle; the received document is detached from the editor. */
+  onCheckpoint?(document: SvgDocument, reason: "init" | "read" | "save"): void;
 }
 
 export class TreeDecoratorRegistry {
@@ -24,5 +26,9 @@ export class TreeDecoratorRegistry {
 
   suffix(document: SvgDocument, shape?: Shape): string {
     return this.items.map(item => item.decorate(document, shape)).filter(Boolean).join(" ");
+  }
+
+  checkpoint(document: SvgDocument, reason: "init" | "read" | "save"): void {
+    for (const item of this.items) item.onCheckpoint?.(document.snapshot(), reason);
   }
 }

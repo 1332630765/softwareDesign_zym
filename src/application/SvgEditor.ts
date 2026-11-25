@@ -24,7 +24,7 @@ export class SvgEditor {
     private readonly files = new SvgFileStore(),
     parser?: SvgParser,
     private readonly serializer = new SvgSerializer(),
-    decorators = new TreeDecoratorRegistry(),
+    private readonly decorators = new TreeDecoratorRegistry(),
     attributes = new AttributeHandlerRegistry()
   ) {
     this.treeRenderer = new TreeRenderer(decorators);
@@ -37,6 +37,7 @@ export class SvgEditor {
     this.current = new SvgDocument(width, height);
     this.currentPath = undefined;
     this.history.afterIo();
+    this.decorators.checkpoint(this.current, "init");
     return `canvas ${this.current.dimensions()} created`;
   }
 
@@ -46,6 +47,7 @@ export class SvgEditor {
     this.current = result.document;
     this.currentPath = path;
     this.history.afterIo();
+    this.decorators.checkpoint(this.current, "read");
     return [...result.warnings, `read ${file} (${result.document.count()} elements)`].join("\n");
   }
 
@@ -56,6 +58,7 @@ export class SvgEditor {
     const path = this.files.write(target, this.serializer.serialize(document));
     this.currentPath = path;
     this.history.afterIo();
+    this.decorators.checkpoint(document, "save");
     return `saved to ${file ?? target} (${document.count()} elements)`;
   }
 
