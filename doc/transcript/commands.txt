@@ -1,0 +1,8 @@
+# 新增命令会话，dir 在固定临时目录执行
+dir
+init 200 100
+create g flow
+create rect r1 0 0 30 20 in flow
+create circle c1 50 50 10
+stats
+tree

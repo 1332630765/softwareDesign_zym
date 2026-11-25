@@ -181,3 +181,35 @@ TEST ..> APP
 ## Phase 2 进度：自动化指标
 
 [源码指标报告](../docs/metrics/report.md) 由 [生成脚本](../scripts/metrics.mjs) 从 Git 的 `final` 与当前 `HEAD` 提交读取源码计算，不手填数字。报告列出文件与职责，并将 CLI 行数和圈复杂度按内核、装配处、插件三类拆分；VS Code 扩展单列。测试、依赖、构建产物不计入 CLI 增量。当前尚未打 `p2` tag，故报告标记为候选版本；最终收尾时需对最终源码重新运行脚本，打 tag 后可用 `node scripts/metrics.mjs final p2` 核对两个提交指向的指标一致。
+
+## Phase 2 扩展点与模块依赖
+
+启动时，`assemble` 创建注册表和插件宿主；代码装配直接传入插件，配置装配经 `ConfigPluginLoader` 读取包，两者最终使用同一个 `PluginHost`。宿主先暂存并校验插件贡献，再发布到注册表；失败的插件不会留下部分注册。
+
+```plantuml
+@startuml
+package "启动与装配" { [main] --> [assemble] }
+package "插件系统" { [assemble] --> [PluginHost]; [ConfigPluginLoader] --> [PluginHost]; [PluginHost] --> [注册表] }
+package "CLI 与应用" { [CommandDispatcher] --> [CommandRegistry]; [SvgEditor] --> [ShapeEditingService] }
+package "领域与视图" { [ShapeFactory] --> [ShapeProviderRegistry]; [ShapeEditingService] --> [AttributeHandlerRegistry]; [TreeRenderer] --> [TreeDecoratorRegistry] }
+[注册表] --> [CommandRegistry]
+[注册表] --> [ShapeProviderRegistry]
+[注册表] --> [AttributeHandlerRegistry]
+[注册表] --> [TreeDecoratorRegistry]
+@enduml
+```
+
+Phase 1 的调用关系以固定内置实现为主：`CommandDispatcher → 内置命令`、`ShapeFactory → 六种图形`、`ShapeEditingService → 内置属性规则`、`TreeRenderer → 固定文本格式`。上图是重构后的依赖：这些调用点现在面向注册表，具体扩展由装配处选择。
+
+| 扩展点 | 由谁调用 | 本阶段实现与禁用结果 |
+| --- | --- | --- |
+| `ShapeProvider` | `ShapeFactory` 在创建、SVG 读回及恢复校验时调用 | `box` 提供者；禁用后 `create box` 报未知类型，普通 SVG 分组仍可读回 |
+| `CliCommand`（题目中的 Command） | `CommandDispatcher` 通过 `CommandRegistry` 查找并执行 | `stats`、`dir`；禁用后为未知命令，内置命令仍工作 |
+| `TreeDecorator` | `TreeRenderer` 生成每行时调用，`SvgEditor` 在成功保存点通知 | `(box)` 和 `modified-star`；禁用后不追加标签 |
+| `AttributeHandler` | `ShapeEditingService.set` 解析并在快照事务中调用 | `box` 的 `fill`、`label`；禁用后走内置属性规则 |
+
+注册时校验名称和清单，重复贡献会拒绝。属性处理器若有多个同时匹配，同样拒绝执行。插件只依赖公开接口；装配、配置读取和错误隔离留在宿主侧。
+
+## Phase 2 固定输入会话
+
+`doc/transcript/` 保存 Phase 1 典型会话、两节点 `box` 会话、`dir/stats` 会话及其预期输出。运行 `npm run test:transcripts` 会在固定临时目录中分别使用代码装配与配置装配回放，逐字节比较输出；还会用空插件配置回放 Phase 1 会话。输入文件与预期文件可直接审阅。当前空插件预期由本阶段实现生成，和 `final` tag 的独立运行对照留待最终验收。

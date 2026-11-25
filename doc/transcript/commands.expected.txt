@@ -1,0 +1,14 @@
+[DIR]  docs
+[DIR]  plugins
+[FILE]  .hidden
+[FILE]  other.svg
+[FILE]  package.json
+canvas 200x100 created
+g#flow created
+rect#r1 created in g#flow
+circle#c1 created
+rect: 1  circle: 1  (total 2, containers 1)
+svg (200x100) *
+├── g#flow *
+│   └── rect#r1  x=0 y=0 w=30 h=20 *
+└── circle#c1  cx=50 cy=50 r=10 *
