@@ -29,6 +29,8 @@ test("provider hooks customize creation and reject malformed restored subtrees a
   const cli = new CommandDispatcher(new SvgEditor(factory));
   cli.dispatch("init");
   assert.equal(cli.dispatch("create badge b1"), "badge#b1 ready");
+  assert.equal(cli.dispatch("move b1 1 2"), "badge#b1 moved by (1,2)");
+  assert.equal(cli.dispatch("undo"), "badge#b1 moved back by (-1,-2)");
   const before = cli.dispatch("tree");
   const folder = mkdtempSync(join(tmpdir(), "svg-provider-hook-"));
   try {

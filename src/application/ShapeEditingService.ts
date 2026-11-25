@@ -50,10 +50,10 @@ export class ShapeEditingService {
     const shape = this.requireShape(id);
     const original = this.position(shape);
     const message = shape instanceof Group
-      ? `g#${id} moved by (${dx},${dy})`
+      ? `${shape.type}#${id} moved by (${dx},${dy})`
       : `${shape.type}#${id} moved to ${this.nextPosition(shape, dx, dy)}`;
     const undone = shape instanceof Group
-      ? `g#${id} moved back by (${-dx},${-dy})`
+      ? `${shape.type}#${id} moved back by (${-dx},${-dy})`
       : `${shape.type}#${id} moved back to ${original}`;
     return this.edit(() => { shape.move(dx, dy); return message; }, undone, message);
   }
@@ -70,11 +70,15 @@ export class ShapeEditingService {
     const shape = this.requireShape(id);
     const handler = this.attributes.resolve(shape, attribute);
     if (handler) {
-      const message = `${shape.type}#${id} updated: ${attribute}="${value}"`;
+      const previous = shape.get(attribute);
+      const message = handler.describeApplied?.(shape, attribute, value)
+        ?? `${shape.type}#${id} updated: ${attribute}="${value}"`;
+      const undone = handler.describeUndone?.(shape, attribute, previous)
+        ?? `${shape.type}#${id} updated: ${attribute} restored`;
       return this.edit(() => {
         handler.apply(this.requireDocument(), shape, attribute, value);
         return message;
-      }, `${shape.type}#${id} updated: ${attribute} restored`, message);
+      }, undone, message);
     }
     if (!shape.allowedAttributes().has(attribute)) throw new Error(`unknown attribute: ${attribute}`);
     const numeric = new Set(["x", "y", "width", "height", "cx", "cy", "r", "rx", "ry",

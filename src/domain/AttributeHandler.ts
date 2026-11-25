@@ -6,6 +6,8 @@ export interface AttributeHandler {
   readonly name: string;
   handles(shape: Shape, attribute: string): boolean;
   apply(document: SvgDocument, shape: Shape, attribute: string, value: string): void;
+  describeApplied?(shape: Shape, attribute: string, value: string): string;
+  describeUndone?(shape: Shape, attribute: string, previousValue: string | undefined): string;
 }
 
 export class AttributeHandlerRegistry {

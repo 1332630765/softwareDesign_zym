@@ -9,16 +9,18 @@ test("registered attribute behavior is one undo unit and absent handlers preserv
   const handler: AttributeHandler = {
     name: "special-fill",
     handles: (shape, attribute) => shape.type === "rect" && attribute === "fill",
-    apply: (_document, shape, _attribute, value) => shape.set("fill", `custom-${value}`)
+    apply: (_document, shape, _attribute, value) => shape.set("fill", `custom-${value}`),
+    describeApplied: shape => `${shape.type}#${shape.id} custom fill applied`,
+    describeUndone: shape => `${shape.type}#${shape.id} custom fill restored`
   };
   registry.register(handler);
   assert.throws(() => registry.register(handler), /duplicate attribute handler/);
   const cli = new CommandDispatcher(new SvgEditor(undefined, undefined, undefined, undefined, undefined, registry));
   cli.dispatch("init");
   cli.dispatch("create rect r1 0 0 10 10");
-  cli.dispatch("set r1 fill red");
+  assert.equal(cli.dispatch("set r1 fill red"), "rect#r1 custom fill applied");
   assert.match(cli.dispatch("show r1"), /custom-red/);
-  cli.dispatch("undo");
+  assert.equal(cli.dispatch("undo"), "rect#r1 custom fill restored");
   assert.doesNotMatch(cli.dispatch("show r1"), /custom-red/);
   cli.dispatch("redo");
   assert.match(cli.dispatch("show r1"), /custom-red/);
