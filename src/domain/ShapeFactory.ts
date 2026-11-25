@@ -57,6 +57,16 @@ export class ShapeFactory {
     return provider.create(id, args);
   }
 
+  describeCreated(shape: Shape, parentId?: string): string {
+    const provider = this.byType.get(shape.type);
+    return provider?.describeCreated?.(shape, parentId)
+      ?? `${shape.type}#${shape.id} created${parentId === undefined ? "" : ` in g#${parentId}`}`;
+  }
+
+  validateRestoredTree(shape: Shape): void {
+    this.byType.get(shape.type)?.validateRestoredTree?.(shape);
+  }
+
   fromSvg(tag: string, id: string, attributes: Map<string, string>, content: string): Shape {
     const kind = attributes.get("data-kind");
     const provider = (kind ? this.bySvg.get(this.svgKey(tag, kind)) : undefined)

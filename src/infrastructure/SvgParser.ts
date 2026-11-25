@@ -90,6 +90,7 @@ export class SvgParser {
       else if (!(shape instanceof TextShape) && (child.textContent ?? "").trim() !== "") {
         throw new Error(`invalid SVG: unsupported text content in <${type}>`);
       }
+      this.factory.validateRestoredTree(shape);
     }
   }
 

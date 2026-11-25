@@ -155,3 +155,7 @@ TEST ..> APP
 `src/cli/assemble.ts` 是顶层装配处：构造同一组图形、命令、标签和属性注册表，再构造 `PluginHost`。代码方式直接实例化 `stats`、`dir` 插件对象并按对应包清单调用宿主；配置方式由 `ConfigPluginLoader` 根据根目录 `plugins.config.json` 装入同两个包，调用的仍是同一个宿主和同一插件实现。`src/cli/main.ts` 在无参数时选择代码方式，`--config <path>` 选择配置方式。插件包元数据位于 `plugins/stats/package.json` 和 `plugins/dir/package.json`，配置文件中的相对路径以配置文件目录为基准，`options` 原样传给 `activate`。当前两包未使用选项。
 
 集成测试在内容固定的临时工作目录中依次运行 `dir`、`init`、`create`、`stats`、`tree`、`help`，比较两种装配结果逐字节相同；空配置则只保留 Phase 1 内置能力。测试日志不写入 `dir` 查看目录。`box` 会话、树标签和最终 Phase 1 `final` 基线对照尚待实现与验收。
+
+### box 接入前的提供者契约
+
+为了让 `box` 插件接入时不再修改内核，先在 `ShapeProvider` 增加两个可选钩子。`validateRestoredTree` 在 SVG 子树全部读完后调用；插件可检查必要子部件，拒绝不完整对象。`describeCreated` 允许提供者覆盖创建成功文案；未实现钩子的六种内置图形仍使用 Phase 1 原文案。解析器先构造新文档，校验失败不替换活动文档，撤销历史也保持原状。测试替身验证了这两个钩子及坏复合图形读入失败后的回滚。此阶段只扩展公开契约，尚未添加 `box` 插件；这样下一次只增加插件与装配配置，便能用提交差异检查“box 接入时内核改动为零”。

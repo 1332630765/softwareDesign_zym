@@ -31,7 +31,7 @@ export class ShapeEditingService {
     const shape = this.factory.create(type, id, args);
     if (shape.id !== id) throw new Error(`invalid shape provider: expected id ${id}`);
     this.validateNewShapeTree(document, shape);
-    const message = `${shape.type}#${id} created${parent === document.root ? "" : ` in g#${parent.id}`}`;
+    const message = this.factory.describeCreated(shape, parent === document.root ? undefined : parent.id);
     return this.edit(() => { parent.add(shape); return message; }, `${shape.type}#${id} removed`, message);
   }
 

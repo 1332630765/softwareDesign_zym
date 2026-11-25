@@ -7,4 +7,8 @@ export interface ShapeProvider {
   readonly svgKind?: string;
   create(id: string, args: string[]): Shape;
   restore(id: string, attributes: Map<string, string>, content: string): Shape;
+  /** Called after the complete SVG child subtree has been restored. */
+  validateRestoredTree?(shape: Shape): void;
+  /** Optional plugin-specific success text; built-ins retain the default message. */
+  describeCreated?(shape: Shape, parentId?: string): string;
 }
