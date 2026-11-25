@@ -199,16 +199,35 @@ package "领域与视图" { [ShapeFactory] --> [ShapeProviderRegistry]; [ShapeEd
 @enduml
 ```
 
-Phase 1 的调用关系以固定内置实现为主：`CommandDispatcher → 内置命令`、`ShapeFactory → 六种图形`、`ShapeEditingService → 内置属性规则`、`TreeRenderer → 固定文本格式`。上图是重构后的依赖：这些调用点现在面向注册表，具体扩展由装配处选择。
+Phase 1 的模块依赖如下。命令分发器直接识别内置命令，属性修改走内置规则，当时还没有插件宿主、属性处理器和树标签注册表。
 
-| 扩展点 | 由谁调用 | 本阶段实现与禁用结果 |
-| --- | --- | --- |
-| `ShapeProvider` | `ShapeFactory` 在创建、SVG 读回及恢复校验时调用 | `box` 提供者；禁用后 `create box` 报未知类型，普通 SVG 分组仍可读回 |
-| `CliCommand`（题目中的 Command） | `CommandDispatcher` 通过 `CommandRegistry` 查找并执行 | `stats`、`dir`；禁用后为未知命令，内置命令仍工作 |
-| `TreeDecorator` | `TreeRenderer` 生成每行时调用，`SvgEditor` 在成功保存点通知 | `(box)` 和 `modified-star`；禁用后不追加标签 |
-| `AttributeHandler` | `ShapeEditingService.set` 解析并在快照事务中调用 | `box` 的 `fill`、`label`；禁用后走内置属性规则 |
+```plantuml
+@startuml
+component "CLI\nCommandDispatcher" as CLI
+component "应用\nSvgEditor / ShapeEditingService" as APP
+component "领域\nShapeFactory / 六种图形" as DOM
+component "基础设施\nSvgParser / SvgSerializer / SvgFileStore" as INF
+CLI --> APP
+APP --> DOM
+APP --> INF
+INF --> DOM
+@enduml
+```
+
+上方第一张图是 Phase 2 的模块依赖：启动装配选择插件，内核调用扩展接口与注册表，不按可选插件名称分支。Phase 1 图用于对照当时的调用关系；两张图都只画主要依赖。
+
+| 扩展点与职责 | 内核调用位置（文件与函数） | 已有实现 | 禁用可选插件时 | 违反契约时 |
+| --- | --- | --- | --- | --- |
+| `ShapeProvider`：创建、读回和校验图形类型 | `src/domain/ShapeFactory.ts` 的 `create`、`fromSvg`、`validateRestoredTree`、`describeCreated` | 六种 `BuiltinShapeProvider`；`src/plugins/box/BoxProvider.ts` | 六种内置类型仍可创建；`create box` 报未知类型；带 `data-kind="box"` 的普通 `<g>` 降级读回 | `ShapeFactory.register` 拒绝重复类型或 SVG 映射；创建/读回抛错时当前编辑命令或读入不生效 |
+| `CliCommand`（题目中的 Command）：提供命令与帮助 | `src/cli/CommandDispatcher.ts` 的 `dispatch` 调用 `CommandRegistry.find` 和命令的 `execute` | `BuiltinCommands`；`StatsCommand`、`DirCommand` | 内置命令照常运行；`stats`、`dir` 为未知命令 | `CommandRegistry.register` 拒绝非法名、空帮助及重名；执行错误由 CLI 报 `error:`，后续命令仍可运行 |
+| `TreeDecorator`：给结构树行追加标签 | `src/view/TreeRenderer.ts` 的 `render`、`lines` 调用 `TreeDecoratorRegistry.suffix`；`src/application/SvgEditor.ts` 的 `init`、`read`、`save` 通知保存点 | `BoxTypeDecorator`；`ModifiedStar` | 无后缀，Phase 1 `tree` 输出不变 | `TreeDecoratorRegistry.register` 拒绝空名或重名；插件激活失败由宿主撤销其注册 |
+| `AttributeHandler`：定义特定图形的属性修改语义 | `src/application/ShapeEditingService.ts` 的 `set` 调用 `AttributeHandlerRegistry.resolve` 与处理器 `apply` | `BoxAttributes` 处理 box 的 `fill`、`label` | 无匹配时执行 Phase 1 属性白名单；普通图形行为不变 | 重名注册被拒，多处理器命中报歧义；`apply` 抛错时快照命令回滚且不进入历史 |
 
 注册时校验名称和清单，重复贡献会拒绝。属性处理器若有多个同时匹配，同样拒绝执行。插件只依赖公开接口；装配、配置读取和错误隔离留在宿主侧。
+
+### 历史提交差异与尚待演示的判据
+
+`6b8932c` 接入 box、`1e14b21` 接入 modified-star：两次提交新增插件时，均未修改应用、领域、基础设施、渲染器、加载器或已有插件的运行逻辑。可用 `git show --name-status <提交>` 核对文件范围。但这两次提交都同时修改了 `src/cli/assemble.ts` 和 `plugins.config.json`，只能证明功能上的双装配与内核稳定，**不能**单独作为作业 §6 中方式 A、方式 B 各自的严格提交差异证明。若要满足该判据，还需用独立演示提交或分支分别展示两种接入过程。
 
 ## Phase 2 固定输入会话
 
