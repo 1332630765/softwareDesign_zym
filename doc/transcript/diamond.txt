@@ -1,0 +1,8 @@
+# 方式 A 与方式 B 使用同一 diamond 插件
+init 200 100
+create diamond d1 10 20 80 40 gold
+tree
+move d1 5 -10
+undo
+redo
+stats

@@ -41,7 +41,7 @@ async function run(name, configPath) {
   }
 }
 
-for (const name of ["cli-1", "box", "commands"]) {
+for (const name of ["cli-1", "box", "commands", "diamond"]) {
   const coded = await run(name);
   const configured = await run(name, config);
   assert.equal(coded, configured, `${name}: code/config mismatch`);

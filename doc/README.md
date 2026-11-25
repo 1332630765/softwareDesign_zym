@@ -218,7 +218,7 @@ INF --> DOM
 
 | 扩展点与职责 | 内核调用位置（文件与函数） | 已有实现 | 禁用可选插件时 | 违反契约时 |
 | --- | --- | --- | --- | --- |
-| `ShapeProvider`：创建、读回和校验图形类型 | `src/domain/ShapeFactory.ts` 的 `create`、`fromSvg`、`validateRestoredTree`、`describeCreated` | 六种 `BuiltinShapeProvider`；`src/plugins/box/BoxProvider.ts` | 六种内置类型仍可创建；`create box` 报未知类型；带 `data-kind="box"` 的普通 `<g>` 降级读回 | `ShapeFactory.register` 拒绝重复类型或 SVG 映射；创建/读回抛错时当前编辑命令或读入不生效 |
+| `ShapeProvider`：创建、读回和校验图形类型 | `src/domain/ShapeFactory.ts` 的 `create`、`fromSvg`、`validateRestoredTree`、`describeCreated` | 六种 `BuiltinShapeProvider`；`src/plugins/box/BoxProvider.ts`；`src/plugins/diamond/DiamondProvider.ts` | 六种内置类型仍可创建；`create box/diamond` 报未知类型；带 `data-kind="box"` 的普通 `<g>` 降级读回 | `ShapeFactory.register` 拒绝重复类型或 SVG 映射；创建/读回抛错时当前编辑命令或读入不生效 |
 | `CliCommand`（题目中的 Command）：提供命令与帮助 | `src/cli/CommandDispatcher.ts` 的 `dispatch` 调用 `CommandRegistry.find` 和命令的 `execute` | `BuiltinCommands`；`StatsCommand`、`DirCommand` | 内置命令照常运行；`stats`、`dir` 为未知命令 | `CommandRegistry.register` 拒绝非法名、空帮助及重名；执行错误由 CLI 报 `error:`，后续命令仍可运行 |
 | `TreeDecorator`：给结构树行追加标签 | `src/view/TreeRenderer.ts` 的 `render`、`lines` 调用 `TreeDecoratorRegistry.suffix`；`src/application/SvgEditor.ts` 的 `init`、`read`、`save` 通知保存点 | `BoxTypeDecorator`；`ModifiedStar` | 无后缀，Phase 1 `tree` 输出不变 | `TreeDecoratorRegistry.register` 拒绝空名或重名；插件激活失败由宿主撤销其注册 |
 | `AttributeHandler`：定义特定图形的属性修改语义 | `src/application/ShapeEditingService.ts` 的 `set` 调用 `AttributeHandlerRegistry.resolve` 与处理器 `apply` | `BoxAttributes` 处理 box 的 `fill`、`label` | 无匹配时执行 Phase 1 属性白名单；普通图形行为不变 | 重名注册被拒，多处理器命中报歧义；`apply` 抛错时快照命令回滚且不进入历史 |
@@ -231,8 +231,12 @@ INF --> DOM
 
 ### 方式 A 的独立演示：diamond
 
-本次新增 `src/plugins/diamond/` 图形插件和 `plugins/diamond/package.json` 清单。`create diamond <id> <x> <y> <w> <h> [fill]` 生成普通 SVG `<polygon>`，可移动、缩放、保存和读回；四个顶点由外接矩形计算。插件通过 `ShapeProvider` 注册，独立测试不依赖其他插件。既有运行代码只修改 `src/cli/assemble.ts`，用代码装配加载它；配置文件暂不加入 diamond，因此此提交只演示方式 A，不声称当前两种装配的 diamond 能力一致。提交后用 `git diff --name-status HEAD^ HEAD` 核对差异；下一阶段再单独接通配置装配。
+提交 `616a9ae` 新增 `src/plugins/diamond/` 图形插件和 `plugins/diamond/package.json` 清单。`create diamond <id> <x> <y> <w> <h> [fill]` 生成普通 SVG `<polygon>`，可移动、缩放、保存和读回；四个顶点由外接矩形计算。插件通过 `ShapeProvider` 注册，独立测试不依赖其他插件。该提交的既有运行代码只修改 `src/cli/assemble.ts`，用代码装配加载它；配置文件当时没有加入 diamond。用 `git diff --name-status 616a9ae^ 616a9ae` 可核对方式 A 的文件范围。
+
+### 方式 B 的独立演示：配置启用 diamond
+
+在上一提交已经安装 diamond 包的基础上，本提交只给 `plugins.config.json` 增加 `./plugins/diamond`，不修改任何已有运行源码或加载器。配置加载器按包的 `main` 和 `contributes` 走与代码装配相同的宿主校验路径。`doc/transcript/diamond.txt` 的固定会话对两种装配逐字节比较；`src/test/DiamondPlugin.test.ts` 还检查树、移动、撤销重做和统计。提交后用 `git diff --name-status HEAD^ HEAD` 检查配置接线的差异。本次新增的测试、输入、预期输出及文档是验收材料，不承载运行逻辑。
 
 ## Phase 2 固定输入会话
 
-`doc/transcript/` 保存 Phase 1 典型会话、两节点 `box` 会话、`dir/stats` 会话及其预期输出。运行 `npm run test:transcripts` 会在固定临时目录中分别使用代码装配与配置装配回放，逐字节比较输出；还会用空插件配置回放 Phase 1 会话。输入文件与预期文件可直接审阅。运行 `npm run test:final-baseline` 会从本地 `final` tag 导出并编译 Phase 1 源码，在相同输入文件和目录中运行，再与当前空插件装配逐字节比较；它不会移动 tag 或修改工作树。
+`doc/transcript/` 保存 Phase 1 典型会话、两节点 `box` 会话、`dir/stats` 与 `diamond` 会话及其预期输出。运行 `npm run test:transcripts` 会在固定临时目录中分别使用代码装配与配置装配回放，逐字节比较输出；还会用空插件配置回放 Phase 1 会话。输入文件与预期文件可直接审阅。运行 `npm run test:final-baseline` 会从本地 `final` tag 导出并编译 Phase 1 源码，在相同输入文件和目录中运行，再与当前空插件装配逐字节比较；它不会移动 tag 或修改工作树。

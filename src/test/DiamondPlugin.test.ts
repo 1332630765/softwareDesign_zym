@@ -44,10 +44,15 @@ test("diamond activates independently and preserves geometry through editing and
   }
 });
 
-test("config assembly has no diamond until its own config entry is added", async () => {
+test("config assembly loads the same diamond plugin and yields identical output", async () => {
   const config = fileURLToPath(new URL("../../plugins.config.json", import.meta.url));
+  const coded = await assemble();
   const configured = await assemble(config);
+  assert.deepEqual(coded.errors, []);
   assert.deepEqual(configured.errors, []);
-  configured.dispatcher.dispatch("init");
-  assert.throws(() => configured.dispatcher.dispatch("create diamond d1 0 0 10 10"), /unknown shape type/);
+  const session = ["init 200 100", "create diamond d1 10 20 80 40 gold", "tree", "move d1 5 -10", "undo", "redo", "stats"];
+  const run = (cli: typeof coded.dispatcher) => session.map(line => cli.dispatch(line)).join("\n");
+  const output = run(coded.dispatcher);
+  assert.equal(output, run(configured.dispatcher));
+  assert.match(output, /polygon#d1 \(diamond\)/);
 });

@@ -44,9 +44,9 @@ npm run build
 node dist/cli/main.js --config plugins.config.json
 ```
 
-`plugins.config.json` 的 `plugins` 数组按顺序加载包；每项有 `module`，可选 `enabled: false` 和 `options`。相对模块路径以配置文件所在目录为基准。仓库中的 `plugins/stats`、`plugins/dir`、`plugins/box`、`plugins/tree-star` 是正式插件包，包内 `package.json` 声明 `contributes`，两种装配都经过同一个插件宿主。删去或禁用某个配置项即可单独关闭相应能力；无可选插件时六种图形和 Phase 1 命令仍可运行。`box` 支持 `create box <id> <x> <y> <w> <h> "标题"`、`set <id> fill/label`、整体移动和嵌套。`modified-star` 在当前内容与上次成功保存点不一致时给结构树行追加 `*`。
+`plugins.config.json` 的 `plugins` 数组按顺序加载包；每项有 `module`，可选 `enabled: false` 和 `options`。相对模块路径以配置文件所在目录为基准。仓库中的 `plugins/stats`、`plugins/dir`、`plugins/box`、`plugins/tree-star`、`plugins/diamond` 是正式插件包，包内 `package.json` 声明 `contributes`，两种装配都经过同一个插件宿主。删去或禁用某个配置项即可单独关闭相应能力；无可选插件时六种图形和 Phase 1 命令仍可运行。`box` 支持 `create box <id> <x> <y> <w> <h> "标题"`、`set <id> fill/label`、整体移动和嵌套。`modified-star` 在当前内容与上次成功保存点不一致时给结构树行追加 `*`。
 
-方式 A 的独立演示已在代码装配中加入 `diamond`：`create diamond d1 10 20 80 40 gold`。本次提交尚未把它加入配置装配；该演示阶段两种装配的插件集合不同。
+`diamond` 已分别通过代码与配置接线：`create diamond d1 10 20 80 40 gold`。两次接线的提交差异及验证见 [doc/README.md](doc/README.md)。
 
 固定输入会话和预期输出见 [doc/transcript](doc/transcript)；运行 `npm run test:transcripts` 检查代码装配、配置装配及无插件会话。
 
