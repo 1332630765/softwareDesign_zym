@@ -25,4 +25,4 @@ VS Code 负责打开文件、显示 Explorer 和原生大纲、调用注册的�
 
 ## 验收证据
 
-代码测试运行 `npm test`。[实际运行截图](../images/屏幕截图%202026-11-24%20153443.png) 同时显示 `example.svg` 的 `[]`、`plain.txt` 与目录无标记，以及大纲选中 `rect#sample` 后定位到第 3 行源码。编辑更新和不完整 XML 的检查结果另见 Phase 2 总文档。此图是本扩展运行结果，不是作业给的参考图。
+代码测试运行 `npm test`。实际运行证据分别见 [文件标记](../images/svg文件标记效果截图.png)、[分组与源码定位](../images/svg大纲分组、定位及无id元素.png)、[编辑更新](../images/svg大纲编辑更新.png) 和 [不完整 XML](../images/svg大纲不完整xml.png)。其中 `example.svg` 有 `[]`，普通文件和目录没有；大纲选中 `rect#sample` 后定位到第 3 行源码。这些截图来自本扩展运行，不是作业参考图。
