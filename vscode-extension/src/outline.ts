@@ -27,12 +27,22 @@ export function parseSvgOutline(source: string): OutlineNode[] {
     const located = element as XmlElement & { lineNumber?: number; columnNumber?: number };
     const start = lineStarts[(located.lineNumber ?? 1) - 1] + (located.columnNumber ?? 1) - 1;
     const openingEnd = source.indexOf(">", start);
+    const selectionEnd = openingEnd < start ? start + 1 : openingEnd + 1;
+    const children = Array.from(element.childNodes).filter(child => child.nodeType === 1)
+      .map(child => convert(child as XmlElement));
+    let end = selectionEnd;
+    if (!source.slice(start, selectionEnd).trimEnd().endsWith("/>")) {
+      const closing = new RegExp(`</${element.tagName}\\s*>`, "g");
+      closing.lastIndex = children.at(-1)?.end ?? selectionEnd;
+      const match = closing.exec(source);
+      if (match) end = match.index + match[0].length;
+    }
     return {
       name: `${element.localName}${element.getAttribute("id") ? `#${element.getAttribute("id")}` : ""}`,
       start,
-      end: source.length,
-      selectionEnd: openingEnd < start ? start + 1 : openingEnd + 1,
-      children: Array.from(element.childNodes).filter(child => child.nodeType === 1).map(child => convert(child as XmlElement))
+      end,
+      selectionEnd,
+      children
     };
   };
   return [convert(xml.documentElement)];
