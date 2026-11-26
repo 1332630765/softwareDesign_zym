@@ -2,7 +2,7 @@ canvas 200x100 created
 diamond#d1 created
 svg (200x100) *
 └── polygon#d1 (diamond)  points=50,20 90,40 50,60 10,40 fill=gold *
-diamond#d1 moved to (5,-10)
-diamond#d1 moved back to (0,0)
-diamond#d1 moved to (5,-10)
+diamond#d1 moved by (5,-10)
+diamond#d1 moved back by (-5,10)
+diamond#d1 moved by (5,-10)
 diamond: 1  (total 1, containers 0)

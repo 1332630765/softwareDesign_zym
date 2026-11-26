@@ -16,7 +16,7 @@ export abstract class Shape {
   abstract clone(): Shape;
 
   get parent(): Group | null { return this.parentValue; }
-  get attrs(): ReadonlyMap<string, string> { return this.attributes; }
+  get attrs(): ReadonlyMap<string, string> { return new Map(this.attributes); }
   get(attribute: string): string | undefined { return this.attributes.get(attribute); }
 
   set(attribute: string, value: string): void {

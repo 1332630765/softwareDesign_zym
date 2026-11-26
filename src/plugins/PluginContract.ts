@@ -63,8 +63,13 @@ export class StagedPluginContext implements PluginContext {
       decorators: manifest.contributes?.decorators ?? [],
       attributes: manifest.contributes?.attributes ?? []
     };
-    const same = (left: readonly string[], right: readonly string[]): boolean =>
-      left.length === right.length && [...left].sort().every((name, index) => name === [...right].sort()[index]);
+    const same = (left: readonly string[], right: unknown): boolean => {
+      if (!Array.isArray(right) || right.some(name => typeof name !== "string")) return false;
+      if (left.length !== right.length) return false;
+      const sortedLeft = [...left].sort();
+      const sortedRight = [...right].sort();
+      return sortedLeft.every((name, index) => name === sortedRight[index]);
+    };
     if ((Object.keys(actual) as (keyof typeof actual)[]).some(category => !same(actual[category], declared[category]))) {
       throw new Error(`plugin manifest mismatch: ${manifest.name} (declared: ${JSON.stringify(declared)}, registered: ${JSON.stringify(actual)})`);
     }

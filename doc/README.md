@@ -7,7 +7,7 @@
 | 模块 | 目录 | 职责 |
 |---|---|---|
 | 命令行 | `src/cli` | 读取用户输入，拆分参数，找到对应命令，显示结果或错误 |
-| 编辑逻辑 | `src/application` | `SvgEditor` 提供统一入口并管理当前文档；`ShapeEditingService` 负责图形编辑；`CommandHistory` 管理撤销重做 |
+| 编辑逻辑 | `src/application` | `SvgEditor` 管理文档并提供统一入口；`StructureEditingService` 处理图形树结构；`GeometryEditingService` 处理几何和属性；`CommandHistory` 管理撤销重做 |
 | 图形模型 | `src/domain` | 保存画布和图形树，处理图形行为；`ShapeProvider` 与 `ShapeFactory` 管理图形类型的创建和读回 |
 | 文件读写 | `src/infrastructure` | 读取和写入文件，把 SVG 文本与图形对象互相转换 |
 | 结构展示 | `src/view` | 将文档和图形格式化为 `tree/show` 的命令行文本，不修改图形 |
@@ -36,7 +36,7 @@ TEST ..> APP
 
 ### 设计模式的选择
 
-**Command（命令）模式**：每次编辑都是一个可以执行、撤销、重做的命令。`ShapeEditingService` 目前用 `SnapshotCommand` 保存编辑前后的文档，`CommandHistory` 管理历史。因此，一次 `group` 即使涉及多个图形，也只需撤销一次。撤销后再编辑会清空重做记录；`init/read/save` 和修改尺寸的 `canvas` 会清空历史，并禁止撤销重做，直到下一次编辑。`tree/show/help` 只显示信息，不进入历史。历史栈仅在 execute/undo/redo 成功后移动命令；恢复快照时先克隆目标图形，再修改当前文档。
+**Command（命令）模式**：每次编辑都是一个可以执行、撤销、重做的命令。结构与几何编辑服务都用 `SnapshotCommand` 保存编辑前后的文档，`CommandHistory` 管理历史。因此，一次 `group` 即使涉及多个图形，也只需撤销一次。撤销后再编辑会清空重做记录；`init/read/save` 和修改尺寸的 `canvas` 会清空历史，并禁止撤销重做，直到下一次编辑。`tree/show/help` 只显示信息，不进入历史。历史栈仅在 execute/undo/redo 成功后移动命令；恢复快照时先克隆目标图形，再修改当前文档。
 
 保存整份文档副本的好处是：分组、删除等复杂操作容易完整恢复；编辑进行到一半出错，也能回到原状。代价是文档越大，每次编辑占用的内存越多。以后若要处理大型 SVG，可以保留 `CommandHistory` 和 `Command` 接口，逐条将适合的操作换成只记录必要改动的命令。新命令必须保证执行或恢复失败时不留下部分修改；历史栈不丢命令并不等于自动回滚任意新命令。
 
@@ -82,7 +82,7 @@ TEST ..> APP
 
 ### 模块划分
 
-最初实现按 `cli/application/domain/infrastructure/test` 分目录。文件读写模块在第四阶段加入；后续增加的 `ShapeSummary`、`NumberFormatter`、`XmlCodec` 是模块内部辅助类。功能收尾提交后，因 `SvgEditor` 同时承担编辑与 `tree/show` 排版，新增 `src/view`，将展示职责单独拆出。图形编辑规则随后移入 `src/application/ShapeEditingService.ts`，仍属原应用层。`ShapeProvider` 和内置提供者留在 `domain`，未增加新的生产模块；上面的模块表、组件图和依赖规则已按实际结构修订。
+最初实现按 `cli/application/domain/infrastructure/test` 分目录。文件读写模块在第四阶段加入；后续增加的 `ShapeSummary`、`NumberFormatter`、`XmlCodec` 是模块内部辅助类。功能收尾提交后，因 `SvgEditor` 同时承担编辑与 `tree/show` 排版，新增 `src/view`，将展示职责单独拆出。图形编辑规则先移入 `ShapeEditingService`，Phase 2 收尾时再拆为 `StructureEditingService` 与 `GeometryEditingService`，仍属应用层。`ShapeProvider` 和内置提供者留在 `domain`；上面的模块表与依赖规则按当前结构修订。
 
 ### 依赖方向
 
@@ -192,8 +192,8 @@ TEST ..> APP
 @startuml
 package "启动与装配" { [main] --> [assemble] }
 package "插件系统" { [assemble] --> [PluginHost]; [ConfigPluginLoader] --> [PluginHost]; [PluginHost] --> [注册表] }
-package "CLI 与应用" { [CommandDispatcher] --> [CommandRegistry]; [SvgEditor] --> [ShapeEditingService] }
-package "领域与视图" { [ShapeFactory] --> [ShapeProvider]; [ShapeEditingService] --> [AttributeHandlerRegistry]; [TreeRenderer] --> [TreeDecoratorRegistry] }
+package "CLI 与应用" { [CommandDispatcher] --> [CommandRegistry]; [SvgEditor] --> [StructureEditingService]; [SvgEditor] --> [GeometryEditingService] }
+package "领域与视图" { [ShapeFactory] --> [ShapeProvider]; [GeometryEditingService] --> [AttributeHandlerRegistry]; [TreeRenderer] --> [TreeDecoratorRegistry] }
 [注册表] --> [CommandRegistry]
 [注册表] --> [ShapeFactory]
 [注册表] --> [AttributeHandlerRegistry]
@@ -223,7 +223,7 @@ INF --> DOM
 | `ShapeProvider`：创建、读回和校验图形类型 | `src/domain/ShapeFactory.ts` 的 `create`、`fromSvg`、`validateRestoredTree`、`describeCreated` | 六种 `BuiltinShapeProvider`；`src/plugins/box/BoxProvider.ts`；`src/plugins/diamond/DiamondProvider.ts` | 六种内置类型仍可创建；`create box/diamond` 报未知类型；带 `data-kind="box"` 的普通 `<g>` 降级读回 | `ShapeFactory.register` 拒绝重复类型或 SVG 映射；创建/读回抛错时当前编辑命令或读入不生效 |
 | `CliCommand`（题目中的 Command）：提供命令与帮助 | `src/cli/CommandDispatcher.ts` 的 `dispatch` 调用 `CommandRegistry.find` 和命令的 `execute` | `BuiltinCommands`；`StatsCommand`、`DirCommand` | 内置命令照常运行；`stats`、`dir` 为未知命令 | `CommandRegistry.register` 拒绝非法名、空帮助及重名；执行错误由 CLI 报 `error:`，后续命令仍可运行 |
 | `TreeDecorator`：给结构树行追加标签 | `src/view/TreeRenderer.ts` 的 `render`、`lines` 调用 `TreeDecoratorRegistry.suffix`；`src/application/SvgEditor.ts` 的 `init`、`read`、`save` 通知保存点 | `BoxTypeDecorator`；`ModifiedStar` | 无后缀，Phase 1 `tree` 输出不变 | `TreeDecoratorRegistry.register` 拒绝空名或重名；插件激活失败由宿主撤销其注册 |
-| `AttributeHandler`：定义特定图形的属性修改语义 | `src/application/ShapeEditingService.ts` 的 `set` 调用 `AttributeHandlerRegistry.resolve` 与处理器 `apply` | `BoxAttributes` 处理 box 的 `fill`、`label` | 无匹配时执行 Phase 1 属性白名单；普通图形行为不变 | 重名注册被拒，多处理器命中报歧义；`apply` 抛错时快照命令回滚且不进入历史 |
+| `AttributeHandler`：定义特定图形的属性修改语义 | `src/application/GeometryEditingService.ts` 的 `set` 调用 `AttributeHandlerRegistry.resolve` 与处理器 `apply` | `BoxAttributes` 处理 box 的 `fill`、`label` | 无匹配时执行 Phase 1 属性白名单；普通图形行为不变 | 重名注册被拒，多处理器命中报歧义；`apply` 抛错时快照命令回滚且不进入历史 |
 
 注册时校验名称和清单，重复贡献会拒绝。属性处理器若有多个同时匹配，同样拒绝执行。插件只依赖公开接口；装配、配置读取和错误隔离留在宿主侧。
 
@@ -244,6 +244,8 @@ INF --> DOM
 `doc/transcript/` 保存 Phase 1 典型会话、两节点 `box` 会话、`dir/stats` 与 `diamond` 会话及其预期输出。运行 `npm run test:transcripts` 会在固定临时目录中分别使用代码装配与配置装配回放，逐字节比较输出；还会用空插件配置回放 Phase 1 会话。输入文件与预期文件可直接审阅。运行 `npm run test:final-baseline` 会从本地 `final` tag 导出并编译 Phase 1 源码，在相同输入文件和目录中运行，再与当前空插件装配逐字节比较；它不会移动 tag 或修改工作树。
 
 ## Phase 2 收尾验收与 AI 协作记录
+
+收尾复查时，`ShapeEditingService` 同时包含图形树结构操作与几何、属性修改。按单一职责原则，将结构操作移入 `StructureEditingService`，移动、缩放、属性修改及其校验移入 `GeometryEditingService`；`SvgEditor` 作为对外门面分别协调两者。两个服务共用 `CommandHistory` 和 `SnapshotCommand`，撤销语义没有分叉。图形与文档对外暴露的属性映射现在返回副本，插件不能绕过公开方法直接改动活动模型。改动后用 CLI 回归与固定会话逐字节比较输出。
 
 本阶段我让 AI 先建立四个扩展接口和插件宿主，再接入 `stats`、`dir`、`box` 与树标签。对于 `box`，我要求先补读回校验与属性事务的公开契约，再接插件，以便检查接入提交没有修改内核。对于树标签，我要求先定义保存点通知，再加入 `modified-star`，避免标签去操作编辑历史。AI 给出的实现由我按作业条目检查；发现固定会话的预期输出最初只是由当前版本生成，无法证明 Phase 1 兼容性后，补做从 `final` tag 独立编译的对照。后来检查提交差异，发现最初的 box 和 star 提交同时改了两种装配，于是拆成 diamond 的代码接线与配置接线两次演示。指标复核时发现脚本把 diamond 误归入内核，已改成按插件目录分类并重算报告。
 

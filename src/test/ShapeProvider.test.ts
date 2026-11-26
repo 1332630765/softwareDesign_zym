@@ -6,7 +6,19 @@ import { join } from "node:path";
 import { SvgEditor } from "../application/SvgEditor.js";
 import { CommandDispatcher } from "../cli/CommandDispatcher.js";
 import { ShapeFactory } from "../domain/ShapeFactory.js";
+import { SvgDocument } from "../domain/SvgDocument.js";
 import { BadgeProvider } from "./fixtures/BadgeProvider.js";
+
+test("published attribute maps cannot mutate the live model", () => {
+  const document = new SvgDocument(100, 100);
+  document.importRootAttribute("class", "original");
+  const shape = new ShapeFactory().create("rect", "r1", ["0", "0", "10", "10"]);
+  document.root.add(shape);
+  (shape.attrs as Map<string, string>).set("fill", "red");
+  (document.rootAttributes as Map<string, string>).set("class", "changed");
+  assert.equal(shape.get("fill"), undefined);
+  assert.equal(document.rootAttributes.get("class"), "original");
+});
 
 test("a registered composite provider creates, edits and round-trips through SVG", () => {
   const factory = new ShapeFactory();

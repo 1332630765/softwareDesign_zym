@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { StagedPluginContext } from "../plugins/PluginContract.js";
+import { StagedPluginContext, type PluginManifest } from "../plugins/PluginContract.js";
 import { StatsCommand } from "../plugins/stats/StatsCommand.js";
 
 test("staged registrations are checked as sets against all manifest categories", () => {
@@ -9,6 +9,8 @@ test("staged registrations are checked as sets against all manifest categories",
   assert.equal(stage.verify({ name: "stats", contributes: { commands: ["stats"] } }).commands.length, 1);
   assert.throws(() => stage.verify({ name: "stats", contributes: { commands: ["other"] } }),
     /plugin manifest mismatch: stats/);
+  const malformed = { name: "stats", contributes: { commands: "stats" } } as unknown as PluginManifest;
+  assert.throws(() => stage.verify(malformed), /plugin manifest mismatch: stats/);
 });
 
 test("duplicate registration is rejected before anything reaches live registries", () => {

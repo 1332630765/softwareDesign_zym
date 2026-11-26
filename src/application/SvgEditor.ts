@@ -7,7 +7,8 @@ import { SvgParser } from "../infrastructure/SvgParser.js";
 import { SvgSerializer } from "../infrastructure/SvgSerializer.js";
 import { TreeRenderer } from "../view/TreeRenderer.js";
 import { ShowRenderer } from "../view/ShowRenderer.js";
-import { ShapeEditingService } from "./ShapeEditingService.js";
+import { StructureEditingService } from "./StructureEditingService.js";
+import { GeometryEditingService } from "./GeometryEditingService.js";
 import { TreeDecoratorRegistry } from "../domain/TreeDecorator.js";
 import { AttributeHandlerRegistry } from "../domain/AttributeHandler.js";
 
@@ -17,7 +18,8 @@ export class SvgEditor {
   private readonly history = new CommandHistory();
   private readonly treeRenderer: TreeRenderer;
   private readonly showRenderer = new ShowRenderer();
-  private readonly editing: ShapeEditingService;
+  private readonly structure: StructureEditingService;
+  private readonly geometry: GeometryEditingService;
   private readonly parser: SvgParser;
   constructor(
     private readonly factory = new ShapeFactory(),
@@ -29,7 +31,8 @@ export class SvgEditor {
   ) {
     this.treeRenderer = new TreeRenderer(decorators);
     this.parser = parser ?? new SvgParser(this.factory);
-    this.editing = new ShapeEditingService(() => this.requireDocument(), this.history, this.factory, attributes);
+    this.structure = new StructureEditingService(() => this.requireDocument(), this.history, this.factory);
+    this.geometry = new GeometryEditingService(() => this.requireDocument(), this.history, attributes);
   }
 
   init(width = 800, height = 600): string {
@@ -73,17 +76,17 @@ export class SvgEditor {
   }
 
   create(type: string, id: string, args: string[], containerId?: string): string {
-    return this.editing.create(type, id, args, containerId);
+    return this.structure.create(type, id, args, containerId);
   }
 
-  delete(id: string): string { return this.editing.delete(id); }
-  move(id: string, dx: number, dy: number): string { return this.editing.move(id, dx, dy); }
-  scale(id: string, factor: number): string { return this.editing.scale(id, factor); }
-  set(id: string, attribute: string, value: string): string { return this.editing.set(id, attribute, value); }
-  group(id: string, ids: string[]): string { return this.editing.group(id, ids); }
-  ungroup(id: string): string { return this.editing.ungroup(id); }
-  addTo(containerId: string, id: string): string { return this.editing.addTo(containerId, id); }
-  reorder(id: string, front: boolean): string { return this.editing.reorder(id, front); }
+  delete(id: string): string { return this.structure.delete(id); }
+  move(id: string, dx: number, dy: number): string { return this.geometry.move(id, dx, dy); }
+  scale(id: string, factor: number): string { return this.geometry.scale(id, factor); }
+  set(id: string, attribute: string, value: string): string { return this.geometry.set(id, attribute, value); }
+  group(id: string, ids: string[]): string { return this.structure.group(id, ids); }
+  ungroup(id: string): string { return this.structure.ungroup(id); }
+  addTo(containerId: string, id: string): string { return this.structure.addTo(containerId, id); }
+  reorder(id: string, front: boolean): string { return this.structure.reorder(id, front); }
 
   undo(): string { this.requireDocument(); return this.history.undo(); }
   redo(): string { this.requireDocument(); return this.history.redo(); }

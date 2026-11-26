@@ -20,7 +20,7 @@ export class SvgDocument {
   get width(): number { return this.widthValue; }
   get height(): number { return this.heightValue; }
   get viewBox(): string { return this.viewBoxValue; }
-  get rootAttributes(): ReadonlyMap<string, string> { return this.rootAttributesValue; }
+  get rootAttributes(): ReadonlyMap<string, string> { return new Map(this.rootAttributesValue); }
 
   importRootAttribute(name: string, value: string): void {
     this.rootAttributesValue.set(name, value);

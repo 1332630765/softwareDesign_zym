@@ -55,4 +55,6 @@ test("config assembly loads the same diamond plugin and yields identical output"
   const output = run(coded.dispatcher);
   assert.equal(output, run(configured.dispatcher));
   assert.match(output, /polygon#d1 \(diamond\)/);
+  assert.match(output, /diamond#d1 moved by \(5,-10\)/);
+  assert.match(output, /diamond#d1 moved back by \(-5,10\)/);
 });

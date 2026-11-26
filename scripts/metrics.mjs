@@ -30,7 +30,8 @@ function category(path) {
 
 const roles = {
   "SvgEditor.ts": "编辑器门面及文档生命周期",
-  "ShapeEditingService.ts": "图形编辑与事务入口",
+  "StructureEditingService.ts": "图形树结构编辑与撤销事务",
+  "GeometryEditingService.ts": "图形几何与属性编辑",
   "CommandHistory.ts": "撤销重做历史",
   "SnapshotCommand.ts": "文档快照命令",
   "ShapeFactory.ts": "图形提供者注册与创建/读回",
