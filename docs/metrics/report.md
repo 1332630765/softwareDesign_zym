@@ -1,6 +1,6 @@
 # Phase 1 → Phase 2 源码指标（脚本生成）
 
-基线：`final`（037e32e）；候选：`HEAD`（d442830）。正式打 `p2` tag 后，可运行 `node scripts/metrics.mjs final p2` 复核。
+基线：`final`（037e32e）；候选：`HEAD`（d42d526）。正式打 `p2` tag 后，可运行 `node scripts/metrics.mjs final p2` 复核。
 
 统计范围：Git 提交中的 `src/` 正式 TypeScript 源码、`plugins/*/package.json`；`src/test/`、`dist/`、`node_modules/`、锁文件与文档不计入 CLI 行数。VS Code 扩展 `vscode-extension/src/` 单列，不混入 CLI 增量。行数为物理行（含空行、注释）。
 
@@ -8,7 +8,7 @@
 
 | 类别 | final 文件数 | 候选文件数 | final 行数 | 候选行数 | 行数增量 | final 复杂度 | 候选复杂度 | 复杂度增量 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 内核 | 26 | 31 | 1179 | 1391 | 212 | 432 | 506 | 74 |
+| 内核 | 26 | 32 | 1179 | 1417 | 238 | 432 | 515 | 83 |
 | 装配处 | 1 | 4 | 22 | 225 | 203 | 6 | 73 | 67 |
 | 插件 | 0 | 21 | 0 | 403 | 403 | 0 | 112 | 112 |
 | VS Code 扩展 | 0 | 2 | 0 | 92 | 92 | 0 | 26 | 26 |
@@ -40,9 +40,10 @@
 | 插件 | `src/plugins/tree-star/plugin.ts` | 插件激活与扩展注册 | 8 | 1 |
 | 内核 | `src/application/Command.ts` | 模块实现与辅助逻辑 | 6 | 0 |
 | 内核 | `src/application/CommandHistory.ts` | 撤销重做历史 | 41 | 8 |
-| 内核 | `src/application/ShapeEditingService.ts` | 图形编辑与事务入口 | 215 | 94 |
+| 内核 | `src/application/GeometryEditingService.ts` | 图形几何与属性编辑 | 85 | 39 |
 | 内核 | `src/application/SnapshotCommand.ts` | 文档快照命令 | 42 | 8 |
-| 内核 | `src/application/SvgEditor.ts` | 编辑器门面及文档生命周期 | 120 | 38 |
+| 内核 | `src/application/StructureEditingService.ts` | 图形树结构编辑与撤销事务 | 148 | 60 |
+| 内核 | `src/application/SvgEditor.ts` | 编辑器门面及文档生命周期 | 123 | 39 |
 | 内核 | `src/cli/BuiltinCommands.ts` | Phase 1 内置命令装配 | 72 | 35 |
 | 内核 | `src/cli/CliCommand.ts` | CLI 命令扩展契约与注册 | 32 | 10 |
 | 内核 | `src/cli/CommandDispatcher.ts` | 命令分词后查找和执行 | 21 | 5 |
@@ -66,7 +67,7 @@
 | 内核 | `src/infrastructure/SvgParser.ts` | SVG XML 解析 | 119 | 57 |
 | 内核 | `src/infrastructure/SvgSerializer.ts` | SVG XML 序列化 | 36 | 10 |
 | 内核 | `src/infrastructure/XmlCodec.ts` | 模块实现与辅助逻辑 | 6 | 1 |
-| 内核 | `src/plugins/PluginContract.ts` | 四类插件注册契约与暂存 | 74 | 24 |
+| 内核 | `src/plugins/PluginContract.ts` | 四类插件注册契约与暂存 | 79 | 27 |
 | 内核 | `src/view/ShowRenderer.ts` | 单图形详情渲染 | 20 | 10 |
 | 内核 | `src/view/TreeRenderer.ts` | 结构树文本渲染 | 31 | 12 |
 | 装配处 | `src/cli/assemble.ts` | 代码/配置两种装配入口 | 46 | 5 |
