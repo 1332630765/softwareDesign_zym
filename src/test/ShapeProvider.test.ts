@@ -3,16 +3,14 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SvgEditor } from "../application/SvgEditor.js";
-import { CommandDispatcher } from "../cli/CommandDispatcher.js";
-import { ShapeFactory } from "../domain/ShapeFactory.js";
+import { createTestDispatcher, createTestEditor, createTestShapeFactory } from "./helpers/CliFixture.js";
 import { SvgDocument } from "../domain/SvgDocument.js";
 import { BadgeProvider } from "./fixtures/BadgeProvider.js";
 
 test("published attribute maps cannot mutate the live model", () => {
   const document = new SvgDocument(100, 100);
   document.importRootAttribute("class", "original");
-  const shape = new ShapeFactory().create("rect", "r1", ["0", "0", "10", "10"]);
+  const shape = createTestShapeFactory().create("rect", "r1", ["0", "0", "10", "10"]);
   document.root.add(shape);
   (shape.attrs as Map<string, string>).set("fill", "red");
   (document.rootAttributes as Map<string, string>).set("class", "changed");
@@ -21,10 +19,10 @@ test("published attribute maps cannot mutate the live model", () => {
 });
 
 test("a registered composite provider creates, edits and round-trips through SVG", () => {
-  const factory = new ShapeFactory();
+  const factory = createTestShapeFactory();
   factory.register(new BadgeProvider());
   assert.throws(() => factory.register(new BadgeProvider()), /already registered/);
-  const cli = new CommandDispatcher(new SvgEditor(factory));
+  const cli = createTestDispatcher(createTestEditor(factory));
   const folder = mkdtempSync(join(tmpdir(), "svg-provider-"));
   const file = join(folder, "badge.svg");
   try {
@@ -41,7 +39,7 @@ test("a registered composite provider creates, edits and round-trips through SVG
     assert.match(cli.dispatch("tree"), /g#b1 \(badge\)[\s\S]*rect#b1-rect/);
     assert.match(cli.dispatch("show b1"), /g#b1 \(badge\)  parent=svg/);
 
-    const withoutPlugin = new CommandDispatcher(new SvgEditor());
+    const withoutPlugin = createTestDispatcher(createTestEditor());
     withoutPlugin.dispatch(`read "${file}"`);
     assert.match(withoutPlugin.dispatch("tree"), /g#b1[\s\S]*rect#b1-rect/);
   } finally {
@@ -50,9 +48,9 @@ test("a registered composite provider creates, edits and round-trips through SVG
 });
 
 test("generated child ids are validated before a provider shape is added", () => {
-  const factory = new ShapeFactory();
+  const factory = createTestShapeFactory();
   factory.register(new BadgeProvider());
-  const cli = new CommandDispatcher(new SvgEditor(factory));
+  const cli = createTestDispatcher(createTestEditor(factory));
   cli.dispatch("init");
   cli.dispatch("create rect b1-rect 0 0 1 1");
   const before = cli.dispatch("tree");

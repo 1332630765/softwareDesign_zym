@@ -13,6 +13,8 @@ import treeStar from "../plugins/tree-star/plugin.js";
 import diamond from "../plugins/diamond/plugin.js";
 import { CommandRegistry } from "./CliCommand.js";
 import { CommandDispatcher } from "./CommandDispatcher.js";
+import { registerBuiltinCommands } from "./BuiltinCommands.js";
+import { registerBuiltinShapes } from "./BuiltinShapes.js";
 
 export interface AssemblyResult {
   dispatcher: CommandDispatcher;
@@ -22,11 +24,13 @@ export interface AssemblyResult {
 /** Composition root: choose plugins in code or in config, then use the same host. */
 export async function assemble(configPath?: string): Promise<AssemblyResult> {
   const factory = new ShapeFactory();
+  registerBuiltinShapes(factory);
   const commands = new CommandRegistry();
+  registerBuiltinCommands(commands);
   const decorators = new TreeDecoratorRegistry();
   const attributes = new AttributeHandlerRegistry();
   const editor = new SvgEditor(factory, undefined, undefined, undefined, decorators, attributes);
-  const dispatcher = new CommandDispatcher(editor, undefined, commands);
+  const dispatcher = new CommandDispatcher(editor, commands);
   const host = new PluginHost(factory, commands, decorators, attributes);
   if (configPath !== undefined) {
     return { dispatcher, errors: await new ConfigPluginLoader(host).load(configPath) };

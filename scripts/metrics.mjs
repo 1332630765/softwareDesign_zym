@@ -29,6 +29,7 @@ function category(path) {
 }
 
 const roles = {
+  "Command.ts": "可执行、撤销和重做命令的接口",
   "SvgEditor.ts": "编辑器门面及文档生命周期",
   "StructureEditingService.ts": "图形树结构编辑与撤销事务",
   "GeometryEditingService.ts": "图形几何与属性编辑",
@@ -36,6 +37,17 @@ const roles = {
   "SnapshotCommand.ts": "文档快照命令",
   "ShapeFactory.ts": "图形提供者注册与创建/读回",
   "ShapeProvider.ts": "图形类型扩展契约",
+  "BuiltinShapeProvider.ts": "六种内置图形的参数解析与读回",
+  "Circle.ts": "圆的属性、移动与缩放",
+  "Ellipse.ts": "椭圆的属性、移动与缩放",
+  "Group.ts": "容器的子节点管理与递归变换",
+  "Line.ts": "线段的属性、移动与缩放",
+  "NumberFormatter.ts": "SVG 数值校验与格式化",
+  "Rect.ts": "矩形的属性、移动与缩放",
+  "Shape.ts": "图形公共属性与几何操作基类",
+  "ShapeSummary.ts": "图形样式的树形摘要",
+  "TextShape.ts": "文字内容、属性与几何操作",
+  "XmlCodec.ts": "XML 特殊字符转义",
   "TreeDecorator.ts": "树标签扩展契约与注册",
   "AttributeHandler.ts": "属性语义扩展契约与注册",
   "SvgDocument.ts": "SVG 文档与图形查找",
@@ -47,6 +59,7 @@ const roles = {
   "CommandDispatcher.ts": "命令分词后查找和执行",
   "CliCommand.ts": "CLI 命令扩展契约与注册",
   "BuiltinCommands.ts": "Phase 1 内置命令装配",
+  "BuiltinShapes.ts": "Phase 1 六种图形提供者装配",
   "Tokenizer.ts": "命令行词法拆分",
   "PluginContract.ts": "四类插件注册契约与暂存",
   "PluginHost.ts": "插件激活、校验与回滚",
@@ -132,6 +145,16 @@ for (const group of groups) {
   const a = after.files.filter(file => file.category === group);
   lines.push(`| ${group} | ${b.length} | ${a.length} | ${sum(b, group, "lines")} | ${sum(a, group, "lines")} | ${sum(a, group, "lines") - sum(b, group, "lines")} | ${sum(b, group, "complexity")} | ${sum(a, group, "complexity")} | ${sum(a, group, "complexity") - sum(b, group, "complexity")} |`);
 }
+const coreLineDelta = sum(after.files, "内核", "lines") - sum(before.files, "内核", "lines");
+const assemblyLineDelta = sum(after.files, "装配处", "lines") - sum(before.files, "装配处", "lines");
+const pluginLines = sum(after.files, "插件", "lines");
+lines.push("", "## 这些数字回答什么问题", "",
+  `- **内核改了多少？** 比 Phase 1 多 ${coreLineDelta} 行。这包括四个扩展接口、注册表和编辑职责拆分；不是接入 box、标签或 diamond 时往内核加特判。`,
+  `- **装配代码改了多少？** 多 ${assemblyLineDelta} 行，主要用于选择插件、读取配置、校验清单和失败回滚。新增插件的代码接线集中在顶层装配文件。`,
+  `- **功能扩展放在哪里？** Phase 2 的插件共 ${pluginLines} 行，包含 stats、dir、box、tree-star、diamond 及其包清单。VS Code 扩展单列，未混入 CLI 插件数字。`,
+  "- **圈复杂度怎么看？** 表中是同一脚本按相同规则统计的各类函数分支总数。新增功能会增加总量；它不是单个函数的质量评分，也不能单凭总量判断设计好坏。", "",
+  "逐文件职责见下表。报告只计算已提交的源码；改动源码后须先提交，再用 `node scripts/metrics.mjs final HEAD` 重新生成。",
+  "");
 lines.push("", "## 候选版本文件清单与职责", "", "| 类别 | 文件 | 职责 | 行数 | 圈复杂度 |", "|---|---|---|---:|---:|");
 for (const file of after.files.sort((a, b) => a.category.localeCompare(b.category) || a.path.localeCompare(b.path))) {
   lines.push(`| ${file.category} | \`${file.path}\` | ${file.role} | ${file.lines} | ${file.complexity} |`);

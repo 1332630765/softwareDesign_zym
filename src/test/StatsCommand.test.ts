@@ -1,14 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CommandRegistry } from "../cli/CliCommand.js";
-import { CommandDispatcher } from "../cli/CommandDispatcher.js";
-import { SvgEditor } from "../application/SvgEditor.js";
+import { createTestDispatcher, createTestEditor } from "./helpers/CliFixture.js";
 import { StatsCommand } from "../plugins/stats/StatsCommand.js";
 
 test("stats follows depth-first first-seen leaf order and counts containers", () => {
   const registry = new CommandRegistry();
   registry.register(new StatsCommand());
-  const cli = new CommandDispatcher(new SvgEditor(), undefined, registry);
+  const cli = createTestDispatcher(createTestEditor(), undefined, registry);
   cli.dispatch("init");
   assert.equal(cli.dispatch("stats"), "(total 0, containers 0)");
   cli.dispatch("create g flow");
@@ -25,6 +24,6 @@ test("stats follows depth-first first-seen leaf order and counts containers", ()
 });
 
 test("disabling stats preserves unknown-command behavior", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   assert.throws(() => cli.dispatch("stats"), /unknown command: stats/);
 });

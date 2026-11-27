@@ -3,12 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ShapeFactory } from "../domain/ShapeFactory.js";
 import { Shape } from "../domain/Shape.js";
 import { Group } from "../domain/Group.js";
 import { BadgeProvider } from "./fixtures/BadgeProvider.js";
-import { CommandDispatcher } from "../cli/CommandDispatcher.js";
-import { SvgEditor } from "../application/SvgEditor.js";
+import { createTestDispatcher, createTestEditor, createTestShapeFactory } from "./helpers/CliFixture.js";
 
 class ValidatedBadgeProvider extends BadgeProvider {
   describeCreated(shape: Shape, parentId?: string): string {
@@ -24,9 +22,9 @@ class ValidatedBadgeProvider extends BadgeProvider {
 }
 
 test("provider hooks customize creation and reject malformed restored subtrees atomically", () => {
-  const factory = new ShapeFactory();
+  const factory = createTestShapeFactory();
   factory.register(new ValidatedBadgeProvider());
-  const cli = new CommandDispatcher(new SvgEditor(factory));
+  const cli = createTestDispatcher(createTestEditor(factory));
   cli.dispatch("init");
   assert.equal(cli.dispatch("create badge b1"), "badge#b1 ready");
   assert.equal(cli.dispatch("move b1 1 2"), "badge#b1 moved by (1,2)");

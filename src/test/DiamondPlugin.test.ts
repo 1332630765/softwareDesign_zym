@@ -1,3 +1,4 @@
+import { createTestShapeFactory } from "./helpers/CliFixture.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -6,7 +7,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assemble } from "../cli/assemble.js";
 import { CommandRegistry } from "../cli/CliCommand.js";
-import { ShapeFactory } from "../domain/ShapeFactory.js";
 import { TreeDecoratorRegistry } from "../domain/TreeDecorator.js";
 import { AttributeHandlerRegistry } from "../domain/AttributeHandler.js";
 import { PluginHost } from "../plugins/PluginHost.js";
@@ -14,7 +14,7 @@ import { type PluginManifest } from "../plugins/PluginContract.js";
 import diamond from "../plugins/diamond/plugin.js";
 
 test("diamond activates independently and preserves geometry through editing and SVG", async () => {
-  const factory = new ShapeFactory();
+  const factory = createTestShapeFactory();
   const manifest = JSON.parse(readFileSync(new URL("../../plugins/diamond/package.json", import.meta.url), "utf8")) as PluginManifest;
   new PluginHost(factory, new CommandRegistry(), new TreeDecoratorRegistry(), new AttributeHandlerRegistry())
     .activate(manifest, diamond);

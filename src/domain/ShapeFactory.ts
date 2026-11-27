@@ -1,32 +1,10 @@
 import { Shape } from "./Shape.js";
-import { Group } from "./Group.js";
-import { Rect } from "./Rect.js";
-import { Circle } from "./Circle.js";
-import { Ellipse } from "./Ellipse.js";
-import { Line } from "./Line.js";
-import { TextShape } from "./TextShape.js";
 import { ShapeProvider } from "./ShapeProvider.js";
-import { BuiltinShapeProvider } from "./BuiltinShapeProvider.js";
 
 export class ShapeFactory {
   private readonly byType = new Map<string, ShapeProvider>();
   private readonly bySvg = new Map<string, ShapeProvider>();
   private readonly svgTags = new Set<string>();
-
-  constructor() {
-    this.register(new BuiltinShapeProvider("g", [], undefined, false,
-      id => new Group(id), "usage: create g <id>"));
-    this.register(new BuiltinShapeProvider("rect", ["x", "y", "width", "height"], "fill", false,
-      (id, attributes) => new Rect(id, attributes)));
-    this.register(new BuiltinShapeProvider("circle", ["cx", "cy", "r"], "fill", false,
-      (id, attributes) => new Circle(id, attributes)));
-    this.register(new BuiltinShapeProvider("ellipse", ["cx", "cy", "rx", "ry"], "fill", false,
-      (id, attributes) => new Ellipse(id, attributes)));
-    this.register(new BuiltinShapeProvider("line", ["x1", "y1", "x2", "y2"], "stroke", false,
-      (id, attributes) => new Line(id, attributes)));
-    this.register(new BuiltinShapeProvider("text", ["x", "y"], undefined, true,
-      (id, attributes, content) => new TextShape(id, attributes, content)));
-  }
 
   register(provider: ShapeProvider): void {
     const key = this.svgKey(provider.svgTag, provider.svgKind);

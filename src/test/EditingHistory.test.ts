@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SvgEditor } from "../application/SvgEditor.js";
-import { CommandDispatcher } from "../cli/CommandDispatcher.js";
+import { createTestDispatcher, createTestEditor } from "./helpers/CliFixture.js";
 
 test("group edits are one undo unit and transforms reach nested leaves", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create rect r 10 20 30 40 blue");
   cli.dispatch('create text t 15 35 "Label"');
@@ -27,7 +26,7 @@ test("group edits are one undo unit and transforms reach nested leaves", () => {
 });
 
 test("set, delete, z-order, addto and ungroup preserve structure across undo", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create g outer");
   cli.dispatch("create g inner in outer");
@@ -50,7 +49,7 @@ test("set, delete, z-order, addto and ungroup preserve structure across undo", (
 });
 
 test("invalid edits leave tree and history unchanged", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create g parent");
   cli.dispatch("create g child in parent");
@@ -68,7 +67,7 @@ test("invalid edits leave tree and history unchanged", () => {
 });
 
 test("redo clears after a new edit and I/O style commands lock history", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   assert.throws(() => cli.dispatch("undo"), /no document/);
   cli.dispatch("init");
   assert.throws(() => cli.dispatch("undo"), /undo not allowed after io command/);
@@ -85,7 +84,7 @@ test("redo clears after a new edit and I/O style commands lock history", () => {
 });
 
 test("each leaf shape uses its own geometry when moved and scaled", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create circle c 10 20 3");
   cli.dispatch("create ellipse e 10 20 3 4");
@@ -102,7 +101,7 @@ test("each leaf shape uses its own geometry when moved and scaled", () => {
 });
 
 test("group collects shapes from different parents in document order and undoes atomically", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create g left");
   cli.dispatch("create rect a 0 0 1 1 in left");
@@ -119,7 +118,7 @@ test("group collects shapes from different parents in document order and undoes 
 });
 
 test("editing after init replaces the old document and keeps undo on the new one", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init 100 100");
   cli.dispatch("create rect old 0 0 10 10");
   cli.dispatch("init 200 200");

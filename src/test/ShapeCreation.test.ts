@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SvgEditor } from "../application/SvgEditor.js";
-import { CommandDispatcher } from "../cli/CommandDispatcher.js";
+import { createTestDispatcher, createTestEditor } from "./helpers/CliFixture.js";
 
 test("create all built-in shapes and display nested structure", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init 400 200");
   cli.dispatch("create g scene");
   cli.dispatch("create rect r1 10 20 100 50 blue in scene");
@@ -24,7 +23,7 @@ test("create all built-in shapes and display nested structure", () => {
 });
 
 test("create validates ids, types, parameters and container before mutation", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   assert.throws(() => cli.dispatch("create g orphan"), /no document/);
   cli.dispatch("init");
   cli.dispatch("create rect r1 0 0 10 10");
@@ -39,7 +38,7 @@ test("create validates ids, types, parameters and container before mutation", ()
 });
 
 test("the virtual root does not reserve a user-visible id", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create rect __root__ 0 0 10 10");
   assert.match(cli.dispatch("tree"), /rect#__root__/);

@@ -1,3 +1,4 @@
+import { createTestShapeFactory } from "./helpers/CliFixture.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
@@ -5,7 +6,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ConfigPluginLoader } from "../plugins/ConfigPluginLoader.js";
 import { PluginHost } from "../plugins/PluginHost.js";
-import { ShapeFactory } from "../domain/ShapeFactory.js";
 import { CommandRegistry } from "../cli/CliCommand.js";
 import { TreeDecoratorRegistry } from "../domain/TreeDecorator.js";
 import { AttributeHandlerRegistry } from "../domain/AttributeHandler.js";
@@ -13,7 +13,7 @@ import { AttributeHandlerRegistry } from "../domain/AttributeHandler.js";
 test("config loader reports four failure classes, continues, and passes options", async () => {
   const folder = mkdtempSync(join(tmpdir(), "svg-loader-"));
   const commands = new CommandRegistry();
-  const loader = new ConfigPluginLoader(new PluginHost(new ShapeFactory(), commands,
+  const loader = new ConfigPluginLoader(new PluginHost(createTestShapeFactory(), commands,
     new TreeDecoratorRegistry(), new AttributeHandlerRegistry()));
   const make = (id: string, code: string, declared: string[]): void => {
     const dir = join(folder, id);
@@ -58,7 +58,7 @@ test("invalid config does not activate plugins", async () => {
   try {
     const config = join(folder, "plugins.config.json");
     writeFileSync(config, '{"plugins":[{"module":7}]}');
-    const loader = new ConfigPluginLoader(new PluginHost(new ShapeFactory(), new CommandRegistry(),
+    const loader = new ConfigPluginLoader(new PluginHost(createTestShapeFactory(), new CommandRegistry(),
       new TreeDecoratorRegistry(), new AttributeHandlerRegistry()));
     assert.deepEqual(await loader.load(config), ["error: invalid plugin config"]);
   } finally { rmSync(folder, { recursive: true, force: true }); }

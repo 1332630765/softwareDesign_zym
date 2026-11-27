@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SvgEditor } from "../application/SvgEditor.js";
-import { CommandDispatcher } from "../cli/CommandDispatcher.js";
+import { createTestDispatcher, createTestEditor } from "./helpers/CliFixture.js";
 
 test("front/back, text updates, group style and case-sensitive ids", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create g scene");
   cli.dispatch("create rect a 0 0 10 10 in scene");
@@ -26,14 +25,14 @@ test("front/back, text updates, group style and case-sensitive ids", () => {
 });
 
 test("show presents geometry and style on separate detail lines", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create circle c1 100 100 20 red");
   assert.equal(cli.dispatch("show c1"), "circle#c1  parent=svg\n  cx=100 cy=100 r=20\n  fill=red");
 });
 
 test("literal in remains valid text content without a container suffix", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch('create text t 1 2 "in"');
   assert.match(cli.dispatch("tree"), /text#t.*"in"/);
@@ -43,7 +42,7 @@ test("literal in remains valid text content without a container suffix", () => {
 });
 
 test("small valid floating-point transforms do not round geometry to zero", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create circle tiny 1 2 1");
   cli.dispatch("scale tiny 0.000000000001");
@@ -51,7 +50,7 @@ test("small valid floating-point transforms do not round geometry to zero", () =
 });
 
 test("empty numeric arguments and overflowing transforms fail without changing the document", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create circle c 1e308 2 3");
   const before = cli.dispatch("tree");
@@ -72,7 +71,7 @@ test("empty numeric arguments and overflowing transforms fail without changing t
 });
 
 test("a failed group transform rolls back earlier child changes", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create g scene");
   cli.dispatch("create rect first 1 2 3 4 in scene");

@@ -22,8 +22,10 @@ export class BoxProvider implements ShapeProvider {
       ["x", x], ["y", y], ["width", width], ["height", height], ["fill", "#4a90d9"]
     ])));
     box.add(new TextShape(`${id}-label`, new Map([
-      ["x", NumberFormatter.format(Number(x) + 20)],
-      ["y", NumberFormatter.format(Number(y) + 35)]
+      ["x", NumberFormatter.format(Number(x) + Number(width) / 2)],
+      ["y", NumberFormatter.format(Number(y) + Number(height) / 2)],
+      ["text-anchor", "middle"],
+      ["dominant-baseline", "middle"]
     ]), title));
     return box;
   }

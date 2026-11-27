@@ -1,6 +1,6 @@
+import { createTestShapeFactory } from "./helpers/CliFixture.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ShapeFactory } from "../domain/ShapeFactory.js";
 import { CommandRegistry } from "../cli/CliCommand.js";
 import { TreeDecoratorRegistry } from "../domain/TreeDecorator.js";
 import { AttributeHandlerRegistry } from "../domain/AttributeHandler.js";
@@ -11,7 +11,7 @@ import { StatsCommand } from "../plugins/stats/StatsCommand.js";
 import { SvgDocument } from "../domain/SvgDocument.js";
 
 function setup() {
-  const shapes = new ShapeFactory();
+  const shapes = createTestShapeFactory();
   const commands = new CommandRegistry();
   const decorators = new TreeDecoratorRegistry();
   const attributes = new AttributeHandlerRegistry();

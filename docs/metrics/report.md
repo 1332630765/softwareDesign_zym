@@ -1,6 +1,6 @@
 # Phase 1 → Phase 2 源码指标（脚本生成）
 
-基线：`final`（037e32e）；候选：`HEAD`（d42d526）。正式打 `p2` tag 后，可运行 `node scripts/metrics.mjs final p2` 复核。
+基线：`final`（037e32e）；候选：`HEAD`（8243091）。正式打 `p2` tag 后，可运行 `node scripts/metrics.mjs final p2` 复核。
 
 统计范围：Git 提交中的 `src/` 正式 TypeScript 源码、`plugins/*/package.json`；`src/test/`、`dist/`、`node_modules/`、锁文件与文档不计入 CLI 行数。VS Code 扩展 `vscode-extension/src/` 单列，不混入 CLI 增量。行数为物理行（含空行、注释）。
 
@@ -11,7 +11,17 @@
 | 内核 | 26 | 32 | 1179 | 1417 | 238 | 432 | 515 | 83 |
 | 装配处 | 1 | 4 | 22 | 225 | 203 | 6 | 73 | 67 |
 | 插件 | 0 | 21 | 0 | 403 | 403 | 0 | 112 | 112 |
-| VS Code 扩展 | 0 | 2 | 0 | 92 | 92 | 0 | 26 | 26 |
+| VS Code 扩展 | 0 | 2 | 0 | 102 | 102 | 0 | 29 | 29 |
+
+## 这些数字回答什么问题
+
+- **内核改了多少？** 比 Phase 1 多 238 行。这包括四个扩展接口、注册表和编辑职责拆分；不是接入 box、标签或 diamond 时往内核加特判。
+- **装配代码改了多少？** 多 203 行，主要用于选择插件、读取配置、校验清单和失败回滚。新增插件的代码接线集中在顶层装配文件。
+- **功能扩展放在哪里？** Phase 2 的插件共 403 行，包含 stats、dir、box、tree-star、diamond 及其包清单。VS Code 扩展单列，未混入 CLI 插件数字。
+- **圈复杂度怎么看？** 表中是同一脚本按相同规则统计的各类函数分支总数。新增功能会增加总量；它不是单个函数的质量评分，也不能单凭总量判断设计好坏。
+
+逐文件职责见下表。报告只计算已提交的源码；改动源码后须先提交，再用 `node scripts/metrics.mjs final HEAD` 重新生成。
+
 
 ## 候选版本文件清单与职责
 
@@ -38,7 +48,7 @@
 | 插件 | `src/plugins/stats/StatsCommand.ts` | 图形统计命令 | 28 | 6 |
 | 插件 | `src/plugins/tree-star/ModifiedStar.ts` | 保存点变化树行标签 | 45 | 16 |
 | 插件 | `src/plugins/tree-star/plugin.ts` | 插件激活与扩展注册 | 8 | 1 |
-| 内核 | `src/application/Command.ts` | 模块实现与辅助逻辑 | 6 | 0 |
+| 内核 | `src/application/Command.ts` | 可执行、撤销和重做命令的接口 | 6 | 0 |
 | 内核 | `src/application/CommandHistory.ts` | 撤销重做历史 | 41 | 8 |
 | 内核 | `src/application/GeometryEditingService.ts` | 图形几何与属性编辑 | 85 | 39 |
 | 内核 | `src/application/SnapshotCommand.ts` | 文档快照命令 | 42 | 8 |
@@ -49,24 +59,24 @@
 | 内核 | `src/cli/CommandDispatcher.ts` | 命令分词后查找和执行 | 21 | 5 |
 | 内核 | `src/cli/Tokenizer.ts` | 命令行词法拆分 | 25 | 8 |
 | 内核 | `src/domain/AttributeHandler.ts` | 属性语义扩展契约与注册 | 33 | 10 |
-| 内核 | `src/domain/BuiltinShapeProvider.ts` | 领域图形、属性或数值规则 | 61 | 23 |
-| 内核 | `src/domain/Circle.ts` | 领域图形、属性或数值规则 | 15 | 5 |
-| 内核 | `src/domain/Ellipse.ts` | 领域图形、属性或数值规则 | 15 | 5 |
-| 内核 | `src/domain/Group.ts` | 领域图形、属性或数值规则 | 43 | 21 |
-| 内核 | `src/domain/Line.ts` | 领域图形、属性或数值规则 | 15 | 5 |
-| 内核 | `src/domain/NumberFormatter.ts` | 领域图形、属性或数值规则 | 18 | 7 |
-| 内核 | `src/domain/Rect.ts` | 领域图形、属性或数值规则 | 15 | 5 |
-| 内核 | `src/domain/Shape.ts` | 领域图形、属性或数值规则 | 49 | 20 |
+| 内核 | `src/domain/BuiltinShapeProvider.ts` | 六种内置图形的参数解析与读回 | 61 | 23 |
+| 内核 | `src/domain/Circle.ts` | 圆的属性、移动与缩放 | 15 | 5 |
+| 内核 | `src/domain/Ellipse.ts` | 椭圆的属性、移动与缩放 | 15 | 5 |
+| 内核 | `src/domain/Group.ts` | 容器的子节点管理与递归变换 | 43 | 21 |
+| 内核 | `src/domain/Line.ts` | 线段的属性、移动与缩放 | 15 | 5 |
+| 内核 | `src/domain/NumberFormatter.ts` | SVG 数值校验与格式化 | 18 | 7 |
+| 内核 | `src/domain/Rect.ts` | 矩形的属性、移动与缩放 | 15 | 5 |
+| 内核 | `src/domain/Shape.ts` | 图形公共属性与几何操作基类 | 49 | 20 |
 | 内核 | `src/domain/ShapeFactory.ts` | 图形提供者注册与创建/读回 | 79 | 28 |
 | 内核 | `src/domain/ShapeProvider.ts` | 图形类型扩展契约 | 14 | 0 |
-| 内核 | `src/domain/ShapeSummary.ts` | 领域图形、属性或数值规则 | 9 | 3 |
+| 内核 | `src/domain/ShapeSummary.ts` | 图形样式的树形摘要 | 9 | 3 |
 | 内核 | `src/domain/SvgDocument.ts` | SVG 文档与图形查找 | 78 | 27 |
-| 内核 | `src/domain/TextShape.ts` | 领域图形、属性或数值规则 | 26 | 11 |
+| 内核 | `src/domain/TextShape.ts` | 文字内容、属性与几何操作 | 26 | 11 |
 | 内核 | `src/domain/TreeDecorator.ts` | 树标签扩展契约与注册 | 34 | 11 |
 | 内核 | `src/infrastructure/SvgFileStore.ts` | SVG 文件读写 | 27 | 5 |
 | 内核 | `src/infrastructure/SvgParser.ts` | SVG XML 解析 | 119 | 57 |
 | 内核 | `src/infrastructure/SvgSerializer.ts` | SVG XML 序列化 | 36 | 10 |
-| 内核 | `src/infrastructure/XmlCodec.ts` | 模块实现与辅助逻辑 | 6 | 1 |
+| 内核 | `src/infrastructure/XmlCodec.ts` | XML 特殊字符转义 | 6 | 1 |
 | 内核 | `src/plugins/PluginContract.ts` | 四类插件注册契约与暂存 | 79 | 27 |
 | 内核 | `src/view/ShowRenderer.ts` | 单图形详情渲染 | 20 | 10 |
 | 内核 | `src/view/TreeRenderer.ts` | 结构树文本渲染 | 31 | 12 |
@@ -75,4 +85,4 @@
 | 装配处 | `src/plugins/ConfigPluginLoader.ts` | 配置驱动的模块装载 | 98 | 39 |
 | 装配处 | `src/plugins/PluginHost.ts` | 插件激活、校验与回滚 | 57 | 22 |
 | VS Code 扩展 | `vscode-extension/src/extension.ts` | VS Code 功能注册与提供者 | 53 | 11 |
-| VS Code 扩展 | `vscode-extension/src/outline.ts` | SVG 元素树到大纲节点的转换 | 39 | 15 |
+| VS Code 扩展 | `vscode-extension/src/outline.ts` | SVG 元素树到大纲节点的转换 | 49 | 18 |

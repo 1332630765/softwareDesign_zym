@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assemble } from "../cli/assemble.js";
 import { CommandDispatcher } from "../cli/CommandDispatcher.js";
-import { SvgEditor } from "../application/SvgEditor.js";
+import { createTestDispatcher, createTestEditor } from "./helpers/CliFixture.js";
 import { ModifiedStar } from "../plugins/tree-star/ModifiedStar.js";
 import { SvgDocument } from "../domain/SvgDocument.js";
 import { Rect } from "../domain/Rect.js";
@@ -73,7 +73,7 @@ test("standalone star instance owns its checkpoint without module-global state",
 });
 
 test("without optional labels the Phase 1 tree output is unchanged", () => {
-  const cli = new CommandDispatcher(new SvgEditor());
+  const cli = createTestDispatcher(createTestEditor());
   cli.dispatch("init");
   cli.dispatch("create rect r1 0 0 10 10");
   assert.equal(cli.dispatch("tree"), "svg (800x600)\n└── rect#r1  x=0 y=0 w=10 h=10");

@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SvgEditor } from "../application/SvgEditor.js";
-import { CommandDispatcher } from "../cli/CommandDispatcher.js";
+import { createTestDispatcher, createTestEditor } from "./helpers/CliFixture.js";
 import { TreeDecoratorRegistry, type TreeDecorator } from "../domain/TreeDecorator.js";
 
 test("tree decorators receive detached init, save and read checkpoints only", () => {
@@ -18,7 +17,7 @@ test("tree decorators receive detached init, save and read checkpoints only", ()
     }
   };
   registry.register(observer);
-  const cli = new CommandDispatcher(new SvgEditor(undefined, undefined, undefined, undefined, registry));
+  const cli = createTestDispatcher(createTestEditor(undefined, undefined, undefined, undefined, registry));
   const folder = mkdtempSync(join(tmpdir(), "svg-tree-checkpoint-"));
   try {
     cli.dispatch("init");

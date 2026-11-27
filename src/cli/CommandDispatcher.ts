@@ -1,14 +1,11 @@
 import { SvgEditor } from "../application/SvgEditor.js";
 import { Tokenizer } from "./Tokenizer.js";
 import { CommandRegistry } from "./CliCommand.js";
-import { registerBuiltinCommands } from "./BuiltinCommands.js";
 
 /** Host-side tokenizer and lookup; command behavior lives in registered objects. */
 export class CommandDispatcher {
-  constructor(private readonly editor: SvgEditor, private readonly tokenizer = new Tokenizer(),
-    private readonly commands = new CommandRegistry()) {
-    registerBuiltinCommands(this.commands);
-  }
+  constructor(private readonly editor: SvgEditor, private readonly commands: CommandRegistry,
+    private readonly tokenizer = new Tokenizer()) {}
 
   dispatch(line: string): string {
     const input = line.trim();
