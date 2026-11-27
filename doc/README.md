@@ -95,7 +95,7 @@
 
 ### §7 交付与质量如何核验
 
-[扩展说明](../vscode-extension/README.md) 提供 VS Code 源码、示例、启动步骤、模式分析和截图；本文提供架构对比、扩展点清单、属性／读回／dirty／清单校验 ADR 与 AI 协作记录；[指标报告](../docs/metrics/report.md) 由脚本从 Git 提交生成，按内核、装配、插件和 VS Code 扩展分类。CLI 运行 `npm test`、`npm run test:transcripts`、`npm run test:final-baseline`；扩展目录运行 `npm test` 并按截图中的功能手工核对。代码与文档已在本地仓库，`p2` tag 和远程推送是尚未完成的交付步骤。
+[扩展说明](../vscode-extension/README.md) 提供 VS Code 源码、示例、启动步骤、模式分析和截图；本文提供架构对比、扩展点清单、属性／读回／dirty／清单校验 ADR 与 AI 协作记录；[指标报告](../docs/metrics/report.md) 由脚本从 Git 提交生成，按内核、装配、插件和 VS Code 扩展分类。CLI 运行 `npm test`、`npm run test:transcripts`、`npm run test:final-baseline`；扩展目录运行 `npm test` 并按截图中的功能手工核对。最终提交以 `p2` 标记，并推送到原远程仓库。
 
 | §7 交付或验收项 | 具体位置与做法 |
 | --- | --- |
@@ -103,7 +103,7 @@
 | 指标 | [`docs/metrics/report.md`](../docs/metrics/report.md) 列文件职责、CLI 内核／装配／插件分组的行数和圈复杂度增量，VS Code 扩展单列；[`scripts/metrics.mjs`](../scripts/metrics.mjs) 从 `final` 与指定 Git 提交读取源码生成报告。收尾提交后以 `node scripts/metrics.mjs final HEAD` 更新候选数据；打 `p2` tag 后以 `node scripts/metrics.mjs final p2` 核对。依赖包与构建产物不计。 |
 | 自动化测试 | 仓库根运行 `npm test`、`npm run test:transcripts`、`npm run test:final-baseline`；扩展目录运行 `npm test`。插件独立测试、`dir` 的替身与真实目录、加载错误与回滚、box 不变量、属性撤销、dirty 状态分别见 `src/test` 中对应测试文件。 |
 | VS Code 功能证据 | [扩展 README](../vscode-extension/README.md) 列出开发依赖安装、F5 开发宿主启动、示例 SVG、文件标记／大纲定位／编辑更新／不完整 XML 截图及测试。 |
-| 仓库收尾 | 本地尚未打 `p2` tag，也未推送本阶段提交；最终提交和 tag 应指向同一完成版本，再推送到原远程仓库。已有 `final` tag 保持原指向。 |
+| 仓库收尾 | 最终提交和 `p2` tag 指向同一完成版本，并推送到原远程仓库；已有 `final` tag 保持原指向。 |
 
 
 ## Phase 1 架构方案（历史基线）
@@ -288,7 +288,7 @@ TEST ..> APP
 
 ## Phase 2 进度：自动化指标
 
-[源码指标报告](../docs/metrics/report.md) 由 [生成脚本](../scripts/metrics.mjs) 从 Git 的 `final` 与当前 `HEAD` 提交读取源码计算，不手填数字。报告列出文件与职责，并将 CLI 行数和圈复杂度按内核、装配处、插件三类拆分；VS Code 扩展单列。测试、依赖、构建产物不计入 CLI 增量。当前尚未打 `p2` tag，故报告标记为候选版本；最终收尾时需对最终源码重新运行脚本，打 tag 后可用 `node scripts/metrics.mjs final p2` 核对两个提交指向的指标一致。
+[源码指标报告](../docs/metrics/report.md) 由 [生成脚本](../scripts/metrics.mjs) 从 Git 的 `final` 与最终源码提交 `0331481` 读取源码计算，不手填数字。报告列出文件与职责，并将 CLI 行数和圈复杂度按内核、装配处、插件三类拆分；VS Code 扩展单列。测试、依赖、构建产物不计入 CLI 增量。生成报告时 `p2` 尚未创建，因此报告标记为候选版本；其后的提交仅更新指标报告和交付文档，未修改所统计的源码。`p2` 指向最终交付提交，可用脚本对 `final` 与 `p2` 复核指标数字。
 
 ## Phase 2 扩展点与模块依赖
 
@@ -350,6 +350,6 @@ INF --> DOM
 
 验收按以下材料复现：CLI 运行 `npm test`（65 项）、`npm run test:transcripts`（四份会话双装配输出一致）、`npm run test:final-baseline`（无插件基础会话与 `final` 输出逐字节一致）；在 `vscode-extension` 目录运行 `npm test`（3 项），再按该目录 README 的步骤用 VS Code 验收徽标、大纲定位、编辑更新和不完整 XML。测试覆盖插件独立激活、缺省行为、清单不符、加载失败、重复注册与回滚、box 子部件约束、属性修改的撤销重做、dirty 保存点和文件读写。截图见前文链接，自动化测试不代替界面截图。
 
-提交差异可分别查看 `git diff --name-status 616a9ae^ 616a9ae` 与 `git diff --name-status d442830^ d442830`：前者新增 diamond 插件并只修改顶层装配运行文件；后者仅修改配置及测试、文档、会话材料，没有改动运行源码。diamond 包已在前一提交安装，后一提交验证配置启用同一个包。两次提交对应用、领域、基础设施、渲染器、加载器和既有插件的运行源码差异均为空。源码指标由 `node scripts/metrics.mjs final HEAD` 从 Git 历史生成；报告明确标出所统计的候选提交。提交本次文档改动后若源码没有变化，指标数字不变；未来打 `p2` tag 后仍应重跑脚本核对。
+提交差异可分别查看 `git diff --name-status 616a9ae^ 616a9ae` 与 `git diff --name-status d442830^ d442830`：前者新增 diamond 插件并只修改顶层装配运行文件；后者仅修改配置及测试、文档、会话材料，没有改动运行源码。diamond 包已在前一提交安装，后一提交验证配置启用同一个包。两次提交对应用、领域、基础设施、渲染器、加载器和既有插件的运行源码差异均为空。源码指标由 `node scripts/metrics.mjs final HEAD` 从 Git 历史生成；报告明确标出所统计的候选源码提交。后续仅修改报告和交付文档，指标数字不变；`p2` 标记最终交付提交后，可用脚本核对其源码指标。
 
-目前本地还没有 `p2` tag，远程推送也未在此阶段执行；这两步由最终提交的验收者完成。
+最终交付提交由 `p2` tag 标记，连同 Phase 2 的提交历史推送到原远程仓库；`final` tag 保持原指向。
